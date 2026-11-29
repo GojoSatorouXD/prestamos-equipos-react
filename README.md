@@ -18,6 +18,7 @@ El sitio también funciona como portafolio del autor (vistas de Inicio, Stack y 
 ## Contenido
 
 - [Vistas](#vistas)
+- [Requerimientos por vista](#requerimientos-por-vista)
 - [Funcionalidades](#funcionalidades)
 - [Tecnologías](#tecnologías)
 - [Cómo correrlo](#cómo-correrlo)
@@ -44,6 +45,73 @@ El sitio también funciona como portafolio del autor (vistas de Inicio, Stack y 
 | `/prestamos` | **Préstamos** (vista extra) | Historial de préstamos y devoluciones, exportar a Excel y restablecer datos de ejemplo. |
 
 Todas comparten el **Header** (nombre, navbar y botón de tema) y el **Footer** con información de resumen.
+
+## Requerimientos por vista
+
+Requerimientos de cada vista según `docs/requisitos.pdf` (secciones 4 y 5), todos implementados.
+
+### Inicio – Presentación y biografía (`/`)
+
+- [x] Título de la página
+- [x] Header (el logo o nombre es opcional) con navbar hacia las demás secciones
+- [x] Banner de presentación
+- [x] Sección de presentación del perfil: imagen representativa y descripción del perfil
+- [x] Botón de call to action para ver proyectos ("Ver equipos")
+- [x] Botón de call to action para contacto ("Contacto")
+- [x] Sección de biografía con mínimo 3 elementos
+- [x] Sección de redes sociales con mínimo 2 redes (GitHub y correo)
+- [x] Footer con información de resumen
+
+### Equipos – Lista de proyectos (`/equipos`)
+
+- [x] Título de la página
+- [x] Lista con paginación de 10 elementos por página
+- [x] La lista carga inicialmente los 10 primeros elementos y se accede a los demás con la paginación
+- [x] Cada elemento se ve como una tarjeta con los 5 atributos obligatorios (imagen, nombre, categoría, marca y estado)
+- [x] Cada elemento tiene una acción (botón "Ver detalle") para cargar su información en la sección de Ver Detalle
+- [x] La sección de Ver Detalle se despliega en un sidebar y muestra los 8 atributos
+- [x] Sección de filtros en la parte superior para filtrar por 2 atributos
+- [x] Uno de los filtros es un selector (categoría); el segundo es de libre elección (buscador de texto, además del selector de estado)
+- [x] Botones "Filtrar" y "Limpiar filtros"
+
+### Préstamos (`/prestamos`) – vista adicional
+
+Esta vista **no la pide el PDF**: es un extra del proyecto, que se agregó después de cumplir todo lo obligatorio.
+
+- [x] Título de la página y enlace en el navbar
+- [x] Registro de préstamo y devolución desde el sidebar de Equipos (colaborador, fecha y hora automáticas, condición de entrega y de devolución)
+- [x] Tabla con el historial de préstamos (equipo, colaborador, fechas, condiciones, duración, ubicaciones y estado)
+- [x] Mini dashboard: préstamos por categoría y equipos más prestados
+- [x] Botón "Exportar a Excel" (.xlsx con las mismas columnas de la tabla)
+- [x] Botón "Restablecer datos de ejemplo" con confirmación antes de borrar
+
+### Stack tecnológico y estudios (`/stack`)
+
+- [x] Título de la página
+- [x] Sección del stack implementado en el proyecto
+- [x] Descripción e imágenes del stack usado por el autor (mínimo 3 tarjetas con imágenes)
+- [x] Herramientas de IA utilizadas (mínimo 2: Claude y Claude Code)
+- [x] Timeline con mínimo 3 experiencias
+- [x] Estudios
+
+### Contacto / nuevo proyecto (`/contacto`)
+
+- [x] Título de la página
+- [x] Formulario con nombre, apellidos, correo, teléfono y textarea para la descripción del proyecto
+- [x] Nombre y apellidos: solo letras, máximo 20 caracteres
+- [x] Correo: solo correos válidos
+- [x] Teléfono: solo números
+- [x] Todos los campos son obligatorios
+- [x] Botón "Enviar email"
+- [x] Mensaje de agradecimiento al diligenciar el formulario
+- [x] Mínimo 5 testimonios
+
+### Propuesta de valor (`/propuesta`)
+
+- [x] Título de la página
+- [x] Sección principal abierta (antes: hoja de papel vs. después: PrestaTech)
+- [x] Sección secundaria abierta (beneficios para la empresa y lo que aporta el autor)
+- [x] Mínimo 2 secciones y un footer
 
 ## Funcionalidades
 
