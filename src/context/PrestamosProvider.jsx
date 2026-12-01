@@ -563,8 +563,11 @@ function PrestamosProvider({ children }) {
 
   /**
    * Borra lo guardado en localStorage y vuelve a los datos de ejemplo:
-   * los 60 equipos y los 11 colaboradores del JSON (sin los agregados,
-   * editados o eliminados), estados y ubicaciones iniciales e historial vacío.
+   * los 60 equipos y los 11 colaboradores del JSON y los 3 técnicos de
+   * ejemplo (sin los agregados, editados o eliminados), estados y
+   * ubicaciones iniciales e historial vacío.
+   * El técnico en turno se conserva si sigue en la lista de ejemplo
+   * (por su id); si era uno agregado, el turno queda sin técnico.
    */
   const restablecerDatos = () => {
     borrarLocal(CLAVES.estados)
@@ -572,11 +575,14 @@ function PrestamosProvider({ children }) {
     borrarLocal(CLAVES.historial)
     borrarLocal(CLAVES.inventario)
     borrarLocal(CLAVES.colaboradores)
+    borrarLocal(CLAVES.tecnicos)
     setEstadosGuardados({})
     setUbicacionesGuardadas({})
     setHistorial([])
     setInventarioGuardado(null)
     setColaboradoresGuardados(null)
+    setTecnicosGuardados(null)
+    if (!TECNICOS_EJEMPLO.some((tecnico) => tecnico.id === tecnicoEnTurnoId)) setTecnicoEnTurnoId(null)
     setEquipoSeleccionadoId(null)
   }
 

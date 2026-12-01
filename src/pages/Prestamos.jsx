@@ -54,15 +54,15 @@ function Prestamos() {
     const confirmado = window.confirm(
       '¿Restablecer los datos de ejemplo?\n\n' +
         `Se borrará el historial (${pluralizar(resumen.total, 'préstamo', 'préstamos')}), todos los equipos volverán a su estado inicial ` +
-        'y se desharán los equipos y colaboradores agregados, editados o eliminados ' +
-        '(vuelven los 60 equipos y 11 colaboradores de ejemplo). Esta acción no se puede deshacer.',
+        'y se desharán los equipos, colaboradores y técnicos de TI agregados, editados o eliminados ' +
+        '(vuelven los 60 equipos, 11 colaboradores y 3 técnicos de ejemplo). Esta acción no se puede deshacer.',
     )
     if (!confirmado) return
     restablecerDatos()
     notificar({
       tipo: 'aviso',
       titulo: 'Datos restablecidos',
-      mensaje: 'Historial vacío; equipos y colaboradores de ejemplo en su estado inicial.',
+      mensaje: 'Historial vacío; equipos, colaboradores y técnicos de ejemplo en su estado inicial.',
     })
   }
 
