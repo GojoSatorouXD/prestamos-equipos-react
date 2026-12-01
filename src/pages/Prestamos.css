@@ -1,3 +1,18 @@
+/* "Gestionar colaboradores": enlace secundario, pequeño */
+.prestamos-enlace-colaboradores {
+  margin: -8px 0 16px;
+  font-size: 0.9rem;
+}
+
+.prestamos-enlace-colaboradores a {
+  color: var(--color-primario);
+  text-underline-offset: 3px;
+}
+
+.prestamos-enlace-colaboradores a:hover {
+  color: var(--color-primario-hover);
+}
+
 .prestamos-barra {
   display: flex;
   flex-wrap: wrap;

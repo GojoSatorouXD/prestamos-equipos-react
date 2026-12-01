@@ -4,6 +4,7 @@
 // colaborador tiene préstamos activos.
 // =========================================================
 import { REGEX_LETRAS, validarCorreo } from './validaciones'
+import { normalizarTexto } from './equipos'
 
 export const LIMITES_COLABORADOR = {
   nombreCompleto: { min: 5, max: 60 },
@@ -94,4 +95,21 @@ export function prepararColaborador(datos) {
 export function contarPrestamosActivos(historial, colaboradorId) {
   return historial.filter((prestamo) => prestamo.colaboradorId === colaboradorId && prestamo.fechaDevolucion === null)
     .length
+}
+
+/**
+ * Filtra los colaboradores por un texto que se busca en el nombre,
+ * el cargo y el área, sin distinguir mayúsculas ni tildes
+ * (igual que el buscador de equipos).
+ *   filtrarColaboradores(lista, 'matematicas') -> los del área de Matemáticas
+ * @param {Array} colaboradores
+ * @param {string} texto
+ * @returns {Array} nueva lista con los que coinciden ('' = todos)
+ */
+export function filtrarColaboradores(colaboradores, texto) {
+  const busqueda = normalizarTexto(texto.trim())
+  if (busqueda === '') return colaboradores
+  return colaboradores.filter((colaborador) =>
+    normalizarTexto([colaborador.nombreCompleto, colaborador.cargo, colaborador.area].join(' ')).includes(busqueda),
+  )
 }

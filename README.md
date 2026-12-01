@@ -42,7 +42,8 @@ El sitio también funciona como portafolio del autor (vistas de Inicio, Stack y 
 | `/stack` | **Stack tecnológico y estudios** | Stack implementado en este proyecto, stack del autor (Desarrollo y Soporte TI), herramientas de IA, timeline de experiencia y estudios. |
 | `/contacto` | **Contacto / nuevo proyecto** | Formulario validado (nombre, apellidos, correo, teléfono, descripción), envío con EmailJS, mensaje de agradecimiento y 5 testimonios de ejemplo. |
 | `/propuesta` | **Propuesta de valor** | Antes (hoja de papel) vs. después (PrestaTech), beneficios para la empresa y lo que aporta el autor. |
-| `/prestamos` | **Préstamos** (vista extra) | Historial de préstamos y devoluciones, exportar a Excel, restablecer datos de ejemplo y gestión de colaboradores (agregar, editar, eliminar). |
+| `/prestamos` | **Préstamos** (vista extra) | Historial de préstamos y devoluciones, mini dashboard, exportar a Excel, restablecer datos de ejemplo y enlace "Gestionar colaboradores". |
+| `/colaboradores` | **Colaboradores** (vista extra) | Buscador por nombre, cargo o área; colaboradores en tarjetas (nombre, cargo, área, correo y préstamos activos) y gestión: agregar, editar y eliminar. |
 
 Todas comparten el **Header** (nombre, navbar y botón de tema) y el **Footer** con información de resumen.
 
@@ -92,7 +93,18 @@ Esta vista **no la pide el PDF**: es un extra del proyecto, que se agregó despu
 - [x] Mini dashboard: préstamos por categoría y equipos más prestados
 - [x] Botón "Exportar a Excel" (.xlsx con las mismas columnas de la tabla)
 - [x] Botón "Restablecer datos de ejemplo" con confirmación antes de borrar (también deshace los equipos y colaboradores agregados, editados o eliminados)
-- [x] Sección "Colaboradores": agregar, editar y eliminar colaboradores; uno con préstamos activos no se puede eliminar
+- [x] Enlace pequeño "Gestionar colaboradores" que lleva a `/colaboradores`
+
+### Colaboradores (`/colaboradores`) – vista adicional
+
+Tampoco la pide el PDF: es parte de la gestión de datos propios de la empresa.
+
+- [x] Título de la página y enlace en el navbar (justo después de Préstamos)
+- [x] Buscador por nombre, cargo o área (sin distinguir mayúsculas ni tildes)
+- [x] Listado en tarjetas con nombre, cargo, área, correo y cuántos préstamos activos tiene
+- [x] Botón "+ Agregar colaborador" y botones "Editar" y "Eliminar" en cada tarjeta, con formulario validado (nombre solo letras; documento y correo únicos; cargo y área obligatorios)
+- [x] Confirmación antes de eliminar; un colaborador con préstamos activos no se puede eliminar
+- [x] Responsive: tarjetas en una columna y menú móvil (☰) en celular
 
 ### Stack tecnológico y estudios (`/stack`)
 
@@ -151,7 +163,7 @@ Esta vista **no la pide el PDF**: es un extra del proyecto, que se agregó despu
   - **Importar inventario:** se elige un .xlsx, .xls o .csv (con `,` o `;`). Cada fila se valida con las mismas reglas del formulario. La categoría y el estado se aceptan sin importar mayúsculas ni tildes; el estado vacío queda Disponible.
   - **Vista previa** antes de confirmar: cuántas filas son válidas, la lista de filas con errores (número de fila, serial y motivo) y una tabla con los equipos que se van a agregar.
   - Los equipos se **agregan** al final del inventario, sin reemplazarlo. Los seriales que ya existen, o que se repiten dentro del archivo, se rechazan.
-- **Gestión de colaboradores** (sección "Colaboradores" en Préstamos): agregar, editar y eliminar. Nombre (solo letras), documento y correo únicos, cargo y área obligatorios. Un colaborador con **préstamos activos** no se puede eliminar. Los préstamos ya registrados conservan los datos del colaborador de ese momento.
+- **Gestión de colaboradores** (vista **Colaboradores**, `/colaboradores`): buscador por nombre, cargo o área, tarjetas con los préstamos activos de cada persona, y agregar, editar y eliminar. Nombre (solo letras), documento y correo únicos, cargo y área obligatorios. Un colaborador con **préstamos activos** no se puede eliminar. Los préstamos ya registrados conservan los datos del colaborador de ese momento.
 - **Formulario de contacto validado:**
   - Nombre y apellidos: solo letras, máximo 20 caracteres.
   - Correo: validado con regex.
@@ -260,7 +272,7 @@ prestamos-equipos-react/
 │   │   ├── inventario.js         # validar y preparar equipos (CRUD), serial único, siguiente id
 │   │   ├── imagenes.js           # validar y comprimir fotos con canvas (600 px, JPEG)
 │   │   ├── importarInventario.js # plantilla, leer Excel/CSV y validar filas (SheetJS)
-│   │   ├── colaboradores.js      # validar colaboradores, contar préstamos activos
+│   │   ├── colaboradores.js      # validar y buscar colaboradores, contar préstamos activos
 │   │   ├── validaciones.js       # validaciones del formulario de contacto (regex)
 │   │   ├── almacenamiento.js     # leer/guardar en localStorage
 │   │   └── texto.js              # plurales
@@ -271,13 +283,13 @@ prestamos-equipos-react/
 │   │   ├── animaciones/          # Revelar (entrada al hacer scroll), NumeroAnimado (contador)
 │   │   ├── comunes/              # TituloPagina, Cargando, BadgeEstado, CampoFormulario, RedesSociales, Notificaciones, Modal
 │   │   ├── inventario/           # FormularioEquipo, CampoFoto, AdministrarEquipo (Editar/Eliminar), ImportarInventario
-│   │   ├── colaboradores/        # GestionColaboradores, FormularioColaborador
+│   │   ├── colaboradores/        # TarjetaColaborador, FormularioColaborador
 │   │   ├── equipos/              # TarjetaEquipo, ListaEquipos, ListaSkeleton, Paginacion, Filtros, ContadorEstados, SidebarDetalle
 │   │   ├── prestamos/            # AccionesEquipo, FormularioPrestamo, FormularioDevolucion, RelojActual, TablaHistorial, GraficaBarras
 │   │   ├── inicio/               # Banner, Biografia
 │   │   ├── stack/                # TarjetaStack, Timeline, ItemTimeline
 │   │   └── contacto/             # FormularioContacto, Testimonio
-│   ├── pages/                    # Inicio, Equipos, Stack, Contacto, Propuesta, Prestamos, NoEncontrado
+│   ├── pages/                    # Inicio, Equipos, Stack, Contacto, Propuesta, Prestamos, Colaboradores, NoEncontrado
 │   └── styles/index.css          # Variables de color (temas) y estilos globales
 ├── docs/requisitos.pdf           # Enunciado del proyecto
 ├── .env.example                  # Plantilla de claves de EmailJS
@@ -331,6 +343,7 @@ Cualquier componente las usa con `usePrestamos()`.
 - **Validación en dos lugares:** el formulario valida con `validarEquipo()` / `validarColaborador()` para mostrar el error debajo de cada campo, y el contexto vuelve a validar antes de guardar; si algo no es válido lanza un `Error` que el formulario muestra.
 - **Reglas:** el serial es único; el id nuevo es el mayor id usado + 1 (también entre los del historial, para no mezclar préstamos de un equipo eliminado); no se elimina un equipo Prestado ni un colaborador con préstamos activos; al editar, la ubicación es la de bodega (si el equipo está prestado se actualiza la ubicación a la que volverá).
 - **Restablecer** pone los dos estados otra vez en `null` y borra sus claves de `localStorage`.
+- **Vista Colaboradores:** guarda en un `useState` local lo escrito en el buscador y calcula la lista visible con `filtrarColaboradores()` (no se guarda en otro estado: sale de `colaboradores` + `busqueda`). Cada `TarjetaColaborador` recibe por props el colaborador, sus préstamos activos (`contarPrestamosActivos()`) y las funciones de Editar y Eliminar.
 
 - **Fotos:** `CampoFoto` valida el archivo (`validarArchivoImagen()`: tipo `image/*` y máximo 10 MB) y lo comprime con `comprimirImagen()` (canvas a 600 px de ancho y `toDataURL('image/jpeg', 0.75)`). Antes de cambiar el estado, el contexto intenta guardar en `localStorage`; si el navegador responde `QuotaExceededError` (lleno), lanza un error con un mensaje claro que el formulario muestra y no se cambia nada.
 
