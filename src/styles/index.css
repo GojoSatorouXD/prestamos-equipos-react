@@ -63,6 +63,7 @@
   --vidrio: blur(14px) saturate(140%);
   --ancho-maximo: 1150px;
   --alto-header: 64px;
+  --alto-turno: 40px; /* franja "Técnico en turno" debajo del header */
 
   /* Controles nativos (selects, casillas, barras de scroll) */
   color-scheme: dark;

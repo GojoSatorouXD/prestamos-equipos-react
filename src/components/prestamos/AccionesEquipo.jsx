@@ -2,6 +2,7 @@ import { usePrestamos } from '../../context/PrestamosContext'
 import { useNotificaciones } from '../../context/NotificacionesContext'
 import FormularioPrestamo from './FormularioPrestamo'
 import FormularioDevolucion from './FormularioDevolucion'
+import AvisoSinTecnico from '../tecnicos/AvisoSinTecnico'
 import './AccionesEquipo.css'
 
 /**
@@ -9,6 +10,8 @@ import './AccionesEquipo.css'
  *  - Disponible       -> formulario "Registrar préstamo"
  *  - Prestado         -> formulario "Registrar devolución"
  *  - En mantenimiento -> botón "Marcar como reparado"
+ * Sin técnico en turno, el préstamo y la devolución se reemplazan por un
+ * aviso (con el selector para elegirlo ahí mismo).
  * Props:
  *  - equipo: el equipo seleccionado
  *
@@ -17,6 +20,7 @@ import './AccionesEquipo.css'
 function AccionesEquipo({ equipo }) {
   const {
     colaboradores,
+    tecnicoEnTurno,
     registrarPrestamo,
     registrarDevolucion,
     marcarReparado,
@@ -57,7 +61,10 @@ function AccionesEquipo({ equipo }) {
 
   // Se elige qué mostrar según el estado actual del equipo
   let accion = null
-  if (equipo.estado === 'Disponible') {
+  const necesitaTecnico = equipo.estado === 'Disponible' || equipo.estado === 'Prestado'
+  if (necesitaTecnico && !tecnicoEnTurno) {
+    accion = <AvisoSinTecnico accion={equipo.estado === 'Disponible' ? 'préstamo' : 'devolución'} />
+  } else if (equipo.estado === 'Disponible') {
     accion = <FormularioPrestamo colaboradores={colaboradores} onRegistrar={manejarPrestamo} />
   } else if (equipo.estado === 'Prestado') {
     accion = (

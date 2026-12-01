@@ -38,3 +38,45 @@
   background-clip: text;
   color: transparent;
 }
+
+/* Franja "Técnico en turno" debajo de la barra principal */
+.header-turno {
+  border-top: 1px solid var(--color-borde);
+}
+
+.header-turno-contenido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 16px;
+  min-height: var(--alto-turno);
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+/* Sin técnico: franja amarilla para que el aviso se note */
+.header-turno.sin-tecnico {
+  background-color: var(--color-mantenimiento-fondo);
+}
+
+.header-turno-aviso {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-mantenimiento);
+}
+
+@media (max-width: 600px) {
+  .header-turno-contenido {
+    justify-content: flex-start;
+  }
+
+  .header-turno .selector-tecnico {
+    width: 100%;
+  }
+
+  .header-turno .selector-tecnico select {
+    flex: 1;
+  }
+}

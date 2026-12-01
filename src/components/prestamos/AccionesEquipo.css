@@ -104,3 +104,13 @@
 .form-prestamo .boton {
   width: 100%;
 }
+
+/* Aviso "Falta el técnico en turno" (amarillo, como el estado de revisión) */
+.aviso-sin-tecnico {
+  border-color: var(--color-mantenimiento);
+  background-color: var(--color-mantenimiento-fondo);
+}
+
+.aviso-sin-tecnico h3 {
+  color: var(--color-mantenimiento);
+}

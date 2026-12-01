@@ -1,0 +1,54 @@
+.selector-tecnico {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.selector-tecnico label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.selector-tecnico select {
+  width: 100%;
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--color-borde);
+  border-radius: 10px;
+  background-color: var(--color-campo);
+  color: var(--color-texto);
+  font: inherit;
+}
+
+.selector-tecnico select:focus {
+  outline: none;
+  border-color: var(--color-violeta);
+  box-shadow: 0 0 0 3px var(--color-primario-suave);
+}
+
+/* Sin técnico elegido: el selector se resalta en amarillo */
+.selector-tecnico.sin-tecnico select {
+  border-color: var(--color-mantenimiento);
+  box-shadow: 0 0 0 3px var(--color-mantenimiento-fondo);
+}
+
+/* Versión del header: etiqueta y selector en una sola línea */
+.selector-tecnico.compacto {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.selector-tecnico.compacto label {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  color: var(--color-texto-suave);
+}
+
+.selector-tecnico.compacto select {
+  width: auto;
+  min-width: 0;
+  padding: 4px 8px;
+  font-size: 0.85rem;
+}

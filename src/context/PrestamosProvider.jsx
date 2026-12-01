@@ -47,6 +47,7 @@ function temaInicial() {
  *  - inventarioGuardado                       -> CRUD de equipos (en localStorage)
  *  - colaboradoresGuardados                   -> CRUD de colaboradores (en localStorage)
  *  - tecnicosGuardados                        -> CRUD de técnicos de TI (en localStorage)
+ *  - tecnicoEnTurnoId                         -> técnico que atiende ahora (en localStorage)
  *  - estadosGuardados, ubicacionesGuardadas,
  *    historial                                -> préstamos (en localStorage)
  *  - equipoSeleccionado                       -> equipo que se muestra en el sidebar
@@ -75,6 +76,9 @@ function PrestamosProvider({ children }) {
   const [colaboradoresGuardados, setColaboradoresGuardados] = useState(() => leerLista(CLAVES.colaboradores))
   // Y con los técnicos de TI: null = usar los 3 de ejemplo (data/tecnicos.js)
   const [tecnicosGuardados, setTecnicosGuardados] = useState(() => leerLista(CLAVES.tecnicos))
+  // Técnico en turno: se guarda solo su id (null = nadie elegido todavía).
+  // Se recuerda en localStorage para no elegirlo cada vez que se abre la app.
+  const [tecnicoEnTurnoId, setTecnicoEnTurnoId] = useState(() => leerLocal(CLAVES.tecnicoEnTurno, null))
 
   // Se guarda solo el id: el equipo se busca en la lista actualizada,
   // así el sidebar muestra al instante el estado nuevo tras un préstamo
@@ -169,6 +173,11 @@ function PrestamosProvider({ children }) {
     else guardarLocal(CLAVES.tecnicos, tecnicosGuardados)
   }, [tecnicosGuardados])
 
+  useEffect(() => {
+    if (tecnicoEnTurnoId === null) borrarLocal(CLAVES.tecnicoEnTurno)
+    else guardarLocal(CLAVES.tecnicoEnTurno, tecnicoEnTurnoId)
+  }, [tecnicoEnTurnoId])
+
   // ---------------------------------------------------------
   // Efecto del tema: cada vez que cambia "tema" se actualiza el
   // atributo data-theme de <html> (el CSS cambia los colores)
@@ -187,6 +196,8 @@ function PrestamosProvider({ children }) {
   const equiposBase = inventarioGuardado ?? equiposJson
   const colaboradores = colaboradoresGuardados ?? colaboradoresJson
   const tecnicos = tecnicosGuardados ?? TECNICOS_EJEMPLO
+  // Si el id guardado ya no existe en la lista, es como no tener técnico
+  const tecnicoEnTurno = tecnicos.find((tecnico) => tecnico.id === tecnicoEnTurnoId) ?? null
   const equipos =aplicarEstadosGuardados(equiposBase, estadosGuardados, ubicacionesGuardadas)
   const equiposFiltrados = filtrarEquipos(equipos, filtros)
   // El conteo usa el inventario TOTAL, no la lista filtrada
@@ -205,6 +216,15 @@ function PrestamosProvider({ children }) {
   // Recibe un objeto { texto, categoria, estado } (se guarda una copia)
   const aplicarFiltros = (nuevosFiltros) => setFiltros({ ...nuevosFiltros })
   const limpiarFiltros = () => setFiltros(FILTROS_INICIALES)
+
+  /**
+   * Cambia el técnico en turno (selector del header).
+   * @param {number|null} tecnicoId - null = ninguno
+   */
+  const elegirTecnicoEnTurno = (tecnicoId) => setTecnicoEnTurnoId(tecnicoId)
+
+  // Sin técnico en turno no se registran préstamos ni devoluciones
+  const MENSAJE_SIN_TECNICO = 'Elige el técnico en turno antes de registrar préstamos o devoluciones.'
 
   const alternarTema = () => setTema((temaActual) => (temaActual === 'claro' ? 'oscuro' : 'claro'))
 
@@ -252,6 +272,7 @@ function PrestamosProvider({ children }) {
    * La fecha y la hora se toman automáticamente (new Date()).
    */
   const registrarPrestamo = ({ equipoId, colaboradorId, condicionEntrega }) => {
+    if (!tecnicoEnTurno) throw new Error(MENSAJE_SIN_TECNICO)
     const equipo = equipos.find((e) => e.id === equipoId)
     const colaborador = colaboradores.find((c) => c.id === colaboradorId)
 
@@ -276,6 +297,7 @@ function PrestamosProvider({ children }) {
    * @returns {{ estado: string, ubicacion: string }} cómo y dónde quedó el equipo
    */
   const registrarDevolucion = ({ equipoId, condicionDevolucion, mismasCondiciones }) => {
+    if (!tecnicoEnTurno) throw new Error(MENSAJE_SIN_TECNICO)
     const prestamoActivo = buscarPrestamoActivo(historial, equipoId)
     if (!prestamoActivo) throw new Error('Este equipo no tiene un préstamo activo.')
     const errorCondicion = validarCondicion(condicionDevolucion, 'La condición de devolución')
@@ -524,6 +546,8 @@ function PrestamosProvider({ children }) {
     if (contarMovimientosTecnico(historial, tecnicoId) > 0)
       throw new Error(`${tecnico.nombreCompleto} tiene movimientos registrados en el historial y no se puede eliminar.`)
     guardarTecnicos(tecnicos.filter((t) => t.id !== tecnicoId))
+    // Si era el técnico en turno, el turno queda sin nadie
+    if (tecnicoEnTurnoId === tecnicoId) setTecnicoEnTurnoId(null)
     return tecnico
   }
 
@@ -554,6 +578,8 @@ function PrestamosProvider({ children }) {
     equipos,
     colaboradores,
     tecnicos,
+    tecnicoEnTurno,
+    elegirTecnicoEnTurno,
     historial,
     cargando,
     error,
