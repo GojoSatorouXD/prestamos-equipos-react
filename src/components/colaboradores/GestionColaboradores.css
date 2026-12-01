@@ -1,0 +1,84 @@
+.colaboradores {
+  margin-top: 40px;
+  /* El header es fijo: al llegar con #colaboradores, el título no queda tapado */
+  scroll-margin-top: calc(var(--alto-header) + 16px);
+}
+
+.colaboradores-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.colaboradores-encabezado .prestamos-subtitulo {
+  margin-bottom: 4px;
+}
+
+.colaboradores-nota {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  color: var(--color-texto-suave);
+}
+
+.colaboradores-encabezado .colaboradores-nota {
+  margin: 0;
+}
+
+.colaboradores-vacio {
+  padding: 24px 16px;
+  text-align: center;
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio);
+  color: var(--color-texto-suave);
+}
+
+.tabla-colaboradores {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.tabla-colaboradores th,
+.tabla-colaboradores td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.tabla-colaboradores th {
+  background-color: var(--color-superficie-solida);
+  background-image: linear-gradient(var(--color-primario-suave), var(--color-primario-suave));
+  font-family: var(--fuente-titulos);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.tabla-colaboradores tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Préstamos activos: centrado */
+.tabla-colaboradores td:nth-child(6) {
+  text-align: center;
+}
+
+.colaboradores-acciones {
+  display: flex;
+  gap: 6px;
+}
+
+.colaboradores-acciones .boton {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 600px) {
+  .colaboradores-encabezado .boton {
+    width: 100%;
+  }
+}

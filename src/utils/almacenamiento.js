@@ -19,6 +19,9 @@ export const CLAVES = {
   // Inventario propio de la empresa (equipos agregados, editados o
   // eliminados). Mientras no exista, se usan los 60 equipos del JSON.
   inventario: 'prestatech:inventario',
+  // Colaboradores propios (agregados, editados o eliminados). Mientras no
+  // exista, se usan los 11 colaboradores de ejemplo del JSON.
+  colaboradores: 'prestatech:colaboradores',
   tema: 'prestatech:tema', // 'claro' | 'oscuro'
 }
 

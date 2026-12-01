@@ -14,7 +14,7 @@ export const MAX_DESCRIPCION = 500
 //  ^ y $  -> la regla aplica a TODO el texto, de principio a fin
 //  [...]  -> conjunto de caracteres permitidos
 //  +      -> uno o más de esos caracteres
-const REGEX_LETRAS = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$/
+export const REGEX_LETRAS = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$/
 
 // Correo: algo@algo.dominio
 //  [^\s@]+   -> uno o más caracteres que no sean espacio ni @

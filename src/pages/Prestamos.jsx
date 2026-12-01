@@ -5,6 +5,7 @@ import Cargando from '../components/comunes/Cargando'
 import TablaHistorial from '../components/prestamos/TablaHistorial'
 import GraficaBarras from '../components/prestamos/GraficaBarras'
 import Revelar from '../components/animaciones/Revelar'
+import GestionColaboradores from '../components/colaboradores/GestionColaboradores'
 import { usePrestamos } from '../context/PrestamosContext'
 import { useNotificaciones } from '../context/NotificacionesContext'
 import { resumenHistorial, prestamosPorCategoria, equiposMasPrestados } from '../utils/historial'
@@ -15,8 +16,8 @@ import './Prestamos.css'
 /**
  * Vista extra: Préstamos (/prestamos)
  * Mini dashboard (préstamos por categoría y equipos más prestados),
- * historial de préstamos y devoluciones, exportar a Excel y
- * restablecer datos de ejemplo.
+ * historial de préstamos y devoluciones, exportar a Excel,
+ * restablecer datos de ejemplo y sección "Colaboradores" (CRUD).
  */
 function Prestamos() {
   const { historial, cargando, restablecerDatos } = usePrestamos()
@@ -53,15 +54,16 @@ function Prestamos() {
   const manejarRestablecer = () => {
     const confirmado = window.confirm(
       '¿Restablecer los datos de ejemplo?\n\n' +
-        `Se borrará el historial (${pluralizar(resumen.total, 'préstamo', 'préstamos')}) y todos los equipos volverán a su estado inicial. ` +
-        'Esta acción no se puede deshacer.',
+        `Se borrará el historial (${pluralizar(resumen.total, 'préstamo', 'préstamos')}), todos los equipos volverán a su estado inicial ` +
+        'y se desharán los equipos y colaboradores agregados, editados o eliminados ' +
+        '(vuelven los 60 equipos y 11 colaboradores de ejemplo). Esta acción no se puede deshacer.',
     )
     if (!confirmado) return
     restablecerDatos()
     notificar({
       tipo: 'aviso',
       titulo: 'Datos restablecidos',
-      mensaje: 'Historial vacío y equipos en su estado inicial.',
+      mensaje: 'Historial vacío; equipos y colaboradores de ejemplo en su estado inicial.',
     })
   }
 
@@ -91,6 +93,10 @@ function Prestamos() {
             </ul>
 
             <div className="prestamos-botones">
+              {/* Enlace a la sección de colaboradores (más abajo en esta vista) */}
+              <a href="#colaboradores" className="boton boton-secundario">
+                Colaboradores
+              </a>
               {/* Deshabilitado si no hay nada que exportar o mientras se genera */}
               <button
                 type="button"
@@ -138,6 +144,9 @@ function Prestamos() {
               </Revelar>
             </>
           )}
+
+          {/* CRUD de colaboradores: se muestra siempre, haya o no préstamos */}
+          <GestionColaboradores />
         </>
       )}
     </div>
