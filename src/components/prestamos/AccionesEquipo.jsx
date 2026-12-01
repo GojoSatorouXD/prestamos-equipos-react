@@ -3,6 +3,7 @@ import { useNotificaciones } from '../../context/NotificacionesContext'
 import FormularioPrestamo from './FormularioPrestamo'
 import FormularioDevolucion from './FormularioDevolucion'
 import AvisoSinTecnico from '../tecnicos/AvisoSinTecnico'
+import { buscarUltimoPrestamo, formatearFechaHora } from '../../utils/prestamos'
 import './AccionesEquipo.css'
 
 /**
@@ -20,6 +21,7 @@ import './AccionesEquipo.css'
 function AccionesEquipo({ equipo }) {
   const {
     colaboradores,
+    historial,
     tecnicoEnTurno,
     registrarPrestamo,
     registrarDevolucion,
@@ -65,12 +67,13 @@ function AccionesEquipo({ equipo }) {
   if (necesitaTecnico && !tecnicoEnTurno) {
     accion = <AvisoSinTecnico accion={equipo.estado === 'Disponible' ? 'préstamo' : 'devolución'} />
   } else if (equipo.estado === 'Disponible') {
-    accion = <FormularioPrestamo colaboradores={colaboradores} onRegistrar={manejarPrestamo} />
+    accion = <FormularioPrestamo colaboradores={colaboradores} tecnico={tecnicoEnTurno} onRegistrar={manejarPrestamo} />
   } else if (equipo.estado === 'Prestado') {
     accion = (
       <FormularioDevolucion
         prestamo={obtenerPrestamoActivo(equipo.id)}
         ubicacionOriginal={ubicacionOriginalDe(equipo.id)}
+        tecnico={tecnicoEnTurno}
         onRegistrar={manejarDevolucion}
       />
     )
@@ -91,8 +94,38 @@ function AccionesEquipo({ equipo }) {
     )
   }
 
+  // Último préstamo ya devuelto: quién lo prestó y quién lo recibió.
+  // (Si el equipo está Prestado, esos datos ya salen en el formulario de devolución.)
+  const ultimo = buscarUltimoPrestamo(historial, equipo.id)
+  const ultimoDevuelto = ultimo && ultimo.fechaDevolucion !== null ? ultimo : null
+
   return (
-    <div className="acciones-equipo">{accion}</div>
+    <div className="acciones-equipo">
+      {accion}
+      {ultimoDevuelto && (
+        <div className="ultimo-prestamo">
+          <h3>Último préstamo</h3>
+          <dl className="form-prestamo-resumen">
+            <div>
+              <dt>Colaborador</dt>
+              <dd>{ultimoDevuelto.colaborador}</dd>
+            </div>
+            <div>
+              <dt>Prestado por</dt>
+              <dd>
+                {ultimoDevuelto.prestadoPor ?? '—'} · {formatearFechaHora(ultimoDevuelto.fechaPrestamo)}
+              </dd>
+            </div>
+            <div>
+              <dt>Recibido por</dt>
+              <dd>
+                {ultimoDevuelto.recibidoPor ?? '—'} · {formatearFechaHora(ultimoDevuelto.fechaDevolucion)}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      )}
+    </div>
   )
 }
 

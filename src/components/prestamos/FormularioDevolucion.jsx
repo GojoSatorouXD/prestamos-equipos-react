@@ -14,13 +14,14 @@ import {
  * Props:
  *  - prestamo: el préstamo activo del equipo (quién lo tiene y desde cuándo)
  *  - ubicacionOriginal: a dónde vuelve el equipo si llega en buen estado
+ *  - tecnico: técnico en turno, que queda como "Recibido por"
  *  - onRegistrar: función que recibe { condicionDevolucion, mismasCondiciones }
  *
  * La casilla decide el nuevo estado y la nueva ubicación:
  *  - marcada (Sí)    -> Disponible, en su ubicación original
  *  - sin marcar (No) -> En mantenimiento, en la mesa de reparación de TI
  */
-function FormularioDevolucion({ prestamo, ubicacionOriginal, onRegistrar }) {
+function FormularioDevolucion({ prestamo, ubicacionOriginal, tecnico, onRegistrar }) {
   const [condicion, setCondicion] = useState('')
   const [mismasCondiciones, setMismasCondiciones] = useState(false)
   const [errores, setErrores] = useState({})
@@ -59,6 +60,11 @@ function FormularioDevolucion({ prestamo, ubicacionOriginal, onRegistrar }) {
             </dd>
           </div>
           <div>
+            <dt>Prestado por</dt>
+            {/* Préstamos antiguos (antes de los técnicos) no tienen este dato */}
+            <dd>{prestamo.prestadoPor ?? '—'}</dd>
+          </div>
+          <div>
             <dt>Prestado el</dt>
             <dd>{formatearFechaHora(prestamo.fechaPrestamo)}</dd>
           </div>
@@ -76,6 +82,11 @@ function FormularioDevolucion({ prestamo, ubicacionOriginal, onRegistrar }) {
       <p className="form-prestamo-fecha">
         Fecha y hora de devolución: <RelojActual />
         <span>Se registran automáticamente al guardar.</span>
+      </p>
+
+      <p className="form-prestamo-tecnico">
+        Recibido por: <strong>{tecnico.nombreCompleto}</strong>
+        <span>Técnico en turno (se cambia en el encabezado).</span>
       </p>
 
       <CampoFormulario

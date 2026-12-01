@@ -281,7 +281,14 @@ function PrestamosProvider({ children }) {
     const errorCondicion = validarCondicion(condicionEntrega, 'La condición de entrega')
     if (errorCondicion) throw new Error(errorCondicion)
 
-    const nuevoPrestamo = crearPrestamo(equipo, colaborador, condicionEntrega, new Date(), ubicacionOriginalDe(equipoId))
+    const nuevoPrestamo = crearPrestamo(
+      equipo,
+      colaborador,
+      condicionEntrega,
+      new Date(),
+      ubicacionOriginalDe(equipoId),
+      tecnicoEnTurno, // "Prestado por"
+    )
     // El más reciente va primero en el historial
     setHistorial((anterior) => [nuevoPrestamo, ...anterior])
     cambiarEstado(equipoId, 'Prestado')
@@ -318,6 +325,9 @@ function PrestamosProvider({ children }) {
               condicionDevolucion: condicionDevolucion.trim(),
               mismasCondiciones,
               ubicacionDevolucion: nuevaUbicacion,
+              // "Recibido por": el técnico en turno al momento de la devolución
+              recibidoPorId: tecnicoEnTurno.id,
+              recibidoPor: tecnicoEnTurno.nombreCompleto,
             }
           : prestamo,
       ),
