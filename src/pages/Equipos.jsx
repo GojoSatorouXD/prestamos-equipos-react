@@ -11,6 +11,7 @@ import Modal from '../components/comunes/Modal'
 import FormularioEquipo from '../components/inventario/FormularioEquipo'
 import AdministrarEquipo from '../components/inventario/AdministrarEquipo'
 import ImportarInventario from '../components/inventario/ImportarInventario'
+import AyudaImportar from '../components/inventario/AyudaImportar'
 import { usePrestamos } from '../context/PrestamosContext'
 import { useNotificaciones } from '../context/NotificacionesContext'
 import { descargarPlantilla } from '../utils/importarInventario'
@@ -220,6 +221,8 @@ function Equipos() {
           <button type="button" className="boton boton-secundario" onClick={manejarPlantilla}>
             Descargar plantilla
           </button>
+          {/* Botón (?) con los 3 pasos para importar un inventario de Excel */}
+          <AyudaImportar />
         </div>
 
         <ContadorEstados
