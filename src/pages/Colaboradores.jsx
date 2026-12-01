@@ -1,9 +1,11 @@
 import { useCallback, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import TituloPagina from '../components/comunes/TituloPagina'
 import Cargando from '../components/comunes/Cargando'
 import Modal from '../components/comunes/Modal'
 import TarjetaColaborador from '../components/colaboradores/TarjetaColaborador'
 import FormularioColaborador from '../components/colaboradores/FormularioColaborador'
+import GestionTecnicos from '../components/tecnicos/GestionTecnicos'
 import { usePrestamos } from '../context/PrestamosContext'
 import { useNotificaciones } from '../context/NotificacionesContext'
 import { contarPrestamosActivos, filtrarColaboradores } from '../utils/colaboradores'
@@ -12,7 +14,13 @@ import './Colaboradores.css'
 
 /**
  * Vista extra: Colaboradores (/colaboradores)
- * Personas que pueden recibir equipos en préstamo.
+ * Dos pestañas:
+ *  1. Colaboradores: personas que pueden recibir equipos en préstamo.
+ *  2. Técnicos de TI: quienes registran préstamos y reciben devoluciones
+ *     (componente GestionTecnicos).
+ * La pestaña abierta va en la URL (?pestana=tecnicos), así se puede enlazar.
+ *
+ * Pestaña Colaboradores:
  *  - Buscador por nombre, cargo o área (filtra mientras se escribe)
  *  - Tarjetas con nombre, cargo, área, correo y préstamos activos
  *  - CRUD: agregar, editar y eliminar (no se elimina si tiene préstamos activos)
@@ -22,6 +30,13 @@ function Colaboradores() {
   const { colaboradores, historial, cargando, error, agregarColaborador, editarColaborador, eliminarColaborador } =
     usePrestamos()
   const { notificar } = useNotificaciones()
+
+  // Pestaña actual leída de la URL: /colaboradores?pestana=tecnicos
+  const [parametros, setParametros] = useSearchParams()
+  const pestana = parametros.get('pestana') === 'tecnicos' ? 'tecnicos' : 'colaboradores'
+  // replace: cambiar de pestaña no llena el historial del navegador
+  const cambiarPestana = (nueva) =>
+    setParametros(nueva === 'tecnicos' ? { pestana: 'tecnicos' } : {}, { replace: true })
 
   // Estado local: lo escrito en el buscador y la ventana abierta
   const [busqueda, setBusqueda] = useState('')
@@ -135,9 +150,33 @@ function Colaboradores() {
     <section className="contenedor">
       <TituloPagina
         titulo="Colaboradores"
-        subtitulo="Personas que pueden recibir equipos en préstamo. Agrega, edita o elimina colaboradores."
+        subtitulo="Personas que reciben equipos en préstamo y técnicos de TI que los registran. Agrega, edita o elimina."
       />
-      {contenido}
+
+      {/* Pestañas (role="tablist" para lectores de pantalla) */}
+      <div className="pestanas" role="tablist" aria-label="Secciones de la vista Colaboradores">
+        {[
+          { id: 'colaboradores', texto: 'Colaboradores' },
+          { id: 'tecnicos', texto: 'Técnicos de TI' },
+        ].map((opcion) => (
+          <button
+            key={opcion.id}
+            type="button"
+            role="tab"
+            id={`pestana-${opcion.id}`}
+            aria-selected={pestana === opcion.id}
+            aria-controls="panel-colaboradores"
+            className="pestana"
+            onClick={() => cambiarPestana(opcion.id)}
+          >
+            {opcion.texto}
+          </button>
+        ))}
+      </div>
+
+      <div id="panel-colaboradores" role="tabpanel" aria-labelledby={`pestana-${pestana}`}>
+        {pestana === 'tecnicos' ? <GestionTecnicos /> : contenido}
+      </div>
 
       {/* Ventanas del CRUD: solo existen mientras están abiertas */}
       {modal?.tipo === 'agregar' && (

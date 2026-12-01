@@ -30,4 +30,9 @@
   .equipos-gestion .boton {
     flex: 1 1 100%;
   }
+
+  /* En celular el botón (?) queda solo en su fila, a la derecha */
+  .equipos-gestion .ayuda-importar {
+    margin-left: auto;
+  }
 }

@@ -19,7 +19,7 @@ Requisitos completos en `docs/requisitos.pdf`. Ante cualquier duda, ese PDF mand
 - CSS propio con variables, diseño responsive. Línea de diseño "Tech oscuro con neón": fondo #0B0F19, vidrio esmerilado, degradado violeta → cian, Inter + Space Grotesk. El oscuro es el tema por defecto; el claro mantiene la identidad violeta/cian
 - Framer Motion: transiciones entre vistas, scroll (`Revelar`), contadores (`NumeroAnimado`), toasts (`NotificacionesContext`), skeletons, barras del dashboard
 - Datos en `public/data/equipos.json` y `public/data/colaboradores.json`, cargados con fetch
-- localStorage para estados de equipos, historial de préstamos, inventario y colaboradores propios (CRUD) y fotos comprimidas
+- localStorage para estados de equipos, historial de préstamos, inventario, colaboradores y técnicos de TI propios (CRUD), técnico en turno y fotos comprimidas
 - EmailJS para el formulario de contacto (claves en `.env`, plantilla en `.env.example`)
 - SheetJS instalado desde su CDN oficial (`npm i https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`), **no** el paquete `xlsx` del registro de npm, para exportar el historial a Excel
 - Despliegue en Vercel (con `vercel.json` para las rutas del router): https://prestamos-equipos-react.vercel.app
@@ -142,6 +142,8 @@ Requisitos completos en `docs/requisitos.pdf`. Ante cualquier duda, ese PDF mand
 20. ✅ Inicio: saludo directo arriba de todo
 21. ✅ Ubicación dinámica (préstamo, devolución, mantenimiento, reparación) en sidebar, tabla y Excel
 22. ✅ Rama `gestion-inventario` (**integrada a main** con merge commit `--no-ff` el 2026-11-30 y desplegada en producción; la rama se conserva en GitHub como registro): CRUD de equipos (agregar / editar / eliminar), importar inventario desde Excel/CSV con vista previa y plantilla, CRUD de colaboradores en su propia vista `/colaboradores` (navbar después de Préstamos; en Préstamos solo queda el enlace "Gestionar colaboradores"). Foto del equipo subida y comprimida en el navegador. Los JSON no se modifican: el inventario y los colaboradores propios se guardan en localStorage (`prestatech:inventario`, `prestatech:colaboradores`) y "Restablecer" los deshace. Sin botón para vaciar todo el inventario
+
+23. Rama `tecnicos-ti` (**sin integrar a main**): técnicos de TI en localStorage (`prestatech:tecnicos`; 3 de ejemplo en `src/data/tecnicos.js`: "Juan David Paz Trochez", "Técnico 2", "Técnico 3") con CRUD en la pestaña "Técnicos de TI" de `/colaboradores` (`?pestana=tecnicos`; no se elimina uno con movimientos). Selector "Técnico en turno" en una franja del header (`prestatech:tecnico-en-turno`); sin técnico no se registran préstamos ni devoluciones (aviso + selector en el sidebar). Cada préstamo guarda "Prestado por" y cada devolución "Recibido por" (sidebar, tabla y Excel; antiguos con "—"). "Restablecer" también restablece los técnicos. Con backend, el técnico vendría del login
 
 ## Entregables
 - [x] Repositorio en GitHub con README (módulos, funcionamiento, cómo correrlo, trabajo futuro: login y backend)

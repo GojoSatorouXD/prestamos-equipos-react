@@ -38,19 +38,23 @@
   max-width: 240px;
 }
 
+/* Los números de columna siguen el orden de COLUMNAS_HISTORIAL (utils/historial.js):
+   1 Serial · 7 Fecha préstamo · 8 Prestado por · 9 Fecha devolución · 10 Recibido por
+   14 Duración · 15-17 Ubicaciones · 18 Estado */
+
 /* Serial, fechas, duración y estado en una sola línea */
 .tabla-historial td:nth-child(1),
 .tabla-historial td:nth-child(7),
-.tabla-historial td:nth-child(8),
-.tabla-historial td:nth-child(12),
-.tabla-historial td:nth-child(16) {
+.tabla-historial td:nth-child(9),
+.tabla-historial td:nth-child(14),
+.tabla-historial td:nth-child(18) {
   white-space: nowrap;
 }
 
 /* Ubicaciones: un ancho mínimo para que no queden en columnas muy angostas */
-.tabla-historial td:nth-child(13),
-.tabla-historial td:nth-child(14),
-.tabla-historial td:nth-child(15) {
+.tabla-historial td:nth-child(15),
+.tabla-historial td:nth-child(16),
+.tabla-historial td:nth-child(17) {
   min-width: 200px;
 }
 
@@ -58,6 +62,12 @@
 .tabla-historial td:nth-child(2),
 .tabla-historial td:nth-child(4) {
   min-width: 190px;
+}
+
+/* Técnicos (Prestado por / Recibido por) */
+.tabla-historial td:nth-child(8),
+.tabla-historial td:nth-child(10) {
+  min-width: 170px;
 }
 
 .tabla-historial tbody tr:hover {

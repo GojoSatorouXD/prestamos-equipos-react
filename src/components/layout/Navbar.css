@@ -51,7 +51,8 @@
   .navbar-lista {
     display: none;
     position: absolute;
-    top: var(--alto-header);
+    /* 100% = justo debajo del header completo (incluye la franja del turno) */
+    top: 100%;
     left: 0;
     right: 0;
     flex-direction: column;
@@ -65,8 +66,8 @@
     display: flex;
     /* Celular en horizontal (poca altura): el menú tiene su propio scroll
        para que ningún enlace quede fuera de la pantalla */
-    max-height: calc(100vh - var(--alto-header));
-    max-height: calc(100dvh - var(--alto-header));
+    max-height: calc(100vh - var(--alto-header) - var(--alto-turno));
+    max-height: calc(100dvh - var(--alto-header) - var(--alto-turno));
     overflow-y: auto;
   }
 }

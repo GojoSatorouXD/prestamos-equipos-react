@@ -23,7 +23,11 @@ export const COLUMNAS_HISTORIAL = [
   { titulo: 'Cargo', valor: (p) => p.cargo },
   { titulo: 'Área', valor: (p) => p.area },
   { titulo: 'Fecha y hora de préstamo', valor: (p) => formatearFechaHora(p.fechaPrestamo) },
+  // Técnicos de TI. "?? '—'": los préstamos guardados antes de esta función
+  // (o los que aún no se devuelven) no tienen técnico y se muestran con una raya.
+  { titulo: 'Prestado por', valor: (p) => p.prestadoPor ?? '—' },
   { titulo: 'Fecha y hora de devolución', valor: (p) => formatearFechaHora(p.fechaDevolucion) },
+  { titulo: 'Recibido por', valor: (p) => p.recibidoPor ?? '—' },
   { titulo: 'Condición de entrega', valor: (p) => p.condicionEntrega },
   { titulo: 'Condición de devolución', valor: (p) => p.condicionDevolucion ?? '—' },
   { titulo: '¿Mismas condiciones?', valor: (p) => textoMismasCondiciones(p.mismasCondiciones) },

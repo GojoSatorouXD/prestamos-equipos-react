@@ -64,6 +64,16 @@ export function buscarPrestamoActivo(historial, equipoId) {
 }
 
 /**
+ * Busca el préstamo más reciente de un equipo (activo o devuelto).
+ * El historial está ordenado del más reciente al más antiguo,
+ * por eso basta con el primero que coincida.
+ * @returns {object|undefined}
+ */
+export function buscarUltimoPrestamo(historial, equipoId) {
+  return historial.find((prestamo) => prestamo.equipoId === equipoId)
+}
+
+/**
  * Crea el registro de un préstamo nuevo.
  * Guarda una COPIA de los datos del equipo y del colaborador: así el
  * historial queda igual aunque luego cambien esos datos (como la hoja de papel).
@@ -76,8 +86,16 @@ export function buscarPrestamoActivo(historial, equipoId) {
  * @param {string} condicionEntrega
  * @param {Date} fecha - fecha y hora del préstamo (automática)
  * @param {string} ubicacionOriginal - ubicación de bodega/oficina del equipo
+ * @param {object|null} tecnico - técnico en turno que registra el préstamo
  */
-export function crearPrestamo(equipo, colaborador, condicionEntrega, fecha = new Date(), ubicacionOriginal = equipo.ubicacion) {
+export function crearPrestamo(
+  equipo,
+  colaborador,
+  condicionEntrega,
+  fecha = new Date(),
+  ubicacionOriginal = equipo.ubicacion,
+  tecnico = null,
+) {
   return {
     id: `${equipo.id}-${fecha.getTime()}`, // identificador único
     equipoId: equipo.id,
@@ -91,12 +109,18 @@ export function crearPrestamo(equipo, colaborador, condicionEntrega, fecha = new
     area: colaborador.area,
     fechaPrestamo: fecha.toISOString(), // texto, para poder guardarlo en localStorage
     condicionEntrega: condicionEntrega.trim(),
+    // "Prestado por": COPIA del nombre del técnico en turno (y su id, para
+    // saber que tiene movimientos y no dejar eliminarlo)
+    prestadoPorId: tecnico?.id ?? null,
+    prestadoPor: tecnico?.nombreCompleto ?? null,
     ubicacionOriginal,
     ubicacionPrestamo: ubicacionColaborador(colaborador),
     fechaDevolucion: null,
     condicionDevolucion: null,
     mismasCondiciones: null,
     ubicacionDevolucion: null, // original (buen estado) o mesa de reparación
+    recibidoPorId: null, // "Recibido por": se completa al devolver
+    recibidoPor: null,
   }
 }
 

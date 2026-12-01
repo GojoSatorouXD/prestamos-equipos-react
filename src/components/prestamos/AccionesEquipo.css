@@ -104,3 +104,39 @@
 .form-prestamo .boton {
   width: 100%;
 }
+
+/* Aviso "Falta el técnico en turno" (amarillo, como el estado de revisión) */
+.aviso-sin-tecnico {
+  border-color: var(--color-mantenimiento);
+  background-color: var(--color-mantenimiento-fondo);
+}
+
+.aviso-sin-tecnico h3 {
+  color: var(--color-mantenimiento);
+}
+
+/* "Prestado por" / "Recibido por" dentro de los formularios */
+.form-prestamo-tecnico {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.form-prestamo-tecnico span {
+  font-size: 0.8rem;
+  color: var(--color-texto-suave);
+}
+
+/* Resumen del último préstamo devuelto */
+.ultimo-prestamo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ultimo-prestamo h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--color-texto-suave);
+}

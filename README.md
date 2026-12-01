@@ -11,7 +11,7 @@ Ahora el técnico de TI ve el inventario con su estado, registra préstamos y de
 
 El sitio también funciona como portafolio del autor (vistas de Inicio, Stack y Contacto).
 
-> **Solo front-end:** no hay backend ni inicio de sesión. Los estados de los equipos y el historial se guardan en el `localStorage` del navegador. El inventario, los colaboradores y los testimonios son **datos de ejemplo**.
+> **Solo front-end:** no hay backend ni inicio de sesión. Los estados de los equipos y el historial se guardan en el `localStorage` del navegador. El inventario, los colaboradores, los técnicos "Técnico 2" y "Técnico 3" y los testimonios son **datos de ejemplo**. Como no hay login, el técnico que atiende se elige en el selector **"Técnico en turno"** del encabezado.
 
 ---
 
@@ -43,9 +43,9 @@ El sitio también funciona como portafolio del autor (vistas de Inicio, Stack y 
 | `/contacto` | **Contacto / nuevo proyecto** | Formulario validado (nombre, apellidos, correo, teléfono, descripción), envío con EmailJS, mensaje de agradecimiento y 5 testimonios de ejemplo. |
 | `/propuesta` | **Propuesta de valor** | Antes (hoja de papel) vs. después (PrestaTech), beneficios para la empresa y lo que aporta el autor. |
 | `/prestamos` | **Préstamos** (vista extra) | Historial de préstamos y devoluciones, mini dashboard, exportar a Excel, restablecer datos de ejemplo y enlace "Gestionar colaboradores". |
-| `/colaboradores` | **Colaboradores** (vista extra) | Buscador por nombre, cargo o área; colaboradores en tarjetas (nombre, cargo, área, correo y préstamos activos) y gestión: agregar, editar y eliminar. |
+| `/colaboradores` | **Colaboradores** (vista extra) | Dos pestañas. **Colaboradores:** buscador por nombre, cargo o área; tarjetas (nombre, cargo, área, correo y préstamos activos) y gestión: agregar, editar y eliminar. **Técnicos de TI** (`?pestana=tecnicos`): lista de técnicos con sus movimientos y gestión: agregar, editar y eliminar. |
 
-Todas comparten el **Header** (nombre, navbar y botón de tema) y el **Footer** con información de resumen.
+Todas comparten el **Header** (nombre, navbar, botón de tema y la franja con el selector **"Técnico en turno"**) y el **Footer** con información de resumen.
 
 ## Requerimientos por vista
 
@@ -88,11 +88,11 @@ Requerimientos de cada vista según `docs/requisitos.pdf` (secciones 4 y 5), tod
 Esta vista **no la pide el PDF**: es un extra del proyecto, que se agregó después de cumplir todo lo obligatorio.
 
 - [x] Título de la página y enlace en el navbar
-- [x] Registro de préstamo y devolución desde el sidebar de Equipos (colaborador, fecha y hora automáticas, condición de entrega y de devolución)
-- [x] Tabla con el historial de préstamos (equipo, colaborador, fechas, condiciones, duración, ubicaciones y estado)
+- [x] Registro de préstamo y devolución desde el sidebar de Equipos (colaborador, fecha y hora automáticas, condición de entrega y de devolución, técnico en turno)
+- [x] Tabla con el historial de préstamos (equipo, colaborador, fechas, "Prestado por", "Recibido por", condiciones, duración, ubicaciones y estado)
 - [x] Mini dashboard: préstamos por categoría y equipos más prestados
 - [x] Botón "Exportar a Excel" (.xlsx con las mismas columnas de la tabla)
-- [x] Botón "Restablecer datos de ejemplo" con confirmación antes de borrar (también deshace los equipos y colaboradores agregados, editados o eliminados)
+- [x] Botón "Restablecer datos de ejemplo" con confirmación antes de borrar (también deshace los equipos, colaboradores y técnicos de TI agregados, editados o eliminados)
 - [x] Enlace pequeño "Gestionar colaboradores" que lleva a `/colaboradores`
 
 ### Colaboradores (`/colaboradores`) – vista adicional
@@ -104,6 +104,7 @@ Tampoco la pide el PDF: es parte de la gestión de datos propios de la empresa.
 - [x] Listado en tarjetas con nombre, cargo, área, correo y cuántos préstamos activos tiene
 - [x] Botón "+ Agregar colaborador" y botones "Editar" y "Eliminar" en cada tarjeta, con formulario validado (nombre solo letras; documento y correo únicos; cargo y área obligatorios)
 - [x] Confirmación antes de eliminar; un colaborador con préstamos activos no se puede eliminar
+- [x] Pestaña **Técnicos de TI**: lista con cuántos movimientos tiene cada técnico, "+ Agregar técnico", "Editar" y "Eliminar" (con confirmación). Un técnico con movimientos registrados no se puede eliminar
 - [x] Responsive: tarjetas en una columna y menú móvil (☰) en celular
 
 ### Stack tecnológico y estudios (`/stack`)
@@ -144,15 +145,17 @@ Tampoco la pide el PDF: es parte de la gestión de datos propios de la empresa.
   - Selector de categoría y selector de estado.
   - Se aplican solo al presionar **Filtrar** (o Enter). **Limpiar filtros** deja todo en blanco. Los dos botones vuelven a la página 1.
   - **Atajo:** las tarjetas de Disponibles, Prestados y En mantenimiento son botones que filtran por ese estado (vuelven a la página 1 y actualizan el selector "Estado"). Un segundo clic en la tarjeta activa quita ese filtro.
+- **Técnico en turno:** franja debajo del header con un selector de los técnicos de TI. La elección se recuerda en el navegador (`localStorage`). Si no hay técnico elegido, la franja se pinta de amarillo con el aviso "Sin técnico en turno" y en el sidebar los formularios de préstamo y devolución se reemplazan por un aviso que incluye el mismo selector.
 - **Préstamo** (equipo Disponible): se elige el colaborador y se escribe la condición de entrega. La fecha y la hora son automáticas. El equipo pasa a **Prestado** y su ubicación cambia al área del colaborador (por ejemplo "Área de Educación Física – José Luis Oviedo Camacho").
 - **Devolución** (equipo Prestado):
   - Se escribe la condición de devolución y se marca si llegó en las mismas condiciones.
   - Si llegó igual, el equipo queda **Disponible** y vuelve a su ubicación original; si no, queda **En mantenimiento** en "Oficina TI – Mesa de reparación".
 - **Marcar como reparado** (equipo En mantenimiento): vuelve a **Disponible** y a su ubicación original.
-- **Historial** con 16 columnas: serial, equipo, categoría, colaborador, cargo, área, fecha y hora de préstamo, fecha y hora de devolución, condición de entrega, condición de devolución, ¿mismas condiciones?, duración calculada, ubicación original, ubicación durante el préstamo, ubicación tras la devolución y estado (Activo / Devuelto).
+- **Prestado por / Recibido por:** cada préstamo guarda el técnico en turno que lo registró y cada devolución el que la recibió. Se ven en el sidebar (en el formulario de devolución y en "Último préstamo"), en la tabla y en el Excel. Los préstamos registrados antes de esta función muestran "—".
+- **Historial** con 18 columnas: serial, equipo, categoría, colaborador, cargo, área, fecha y hora de préstamo, prestado por, fecha y hora de devolución, recibido por, condición de entrega, condición de devolución, ¿mismas condiciones?, duración calculada, ubicación original, ubicación durante el préstamo, ubicación tras la devolución y estado (Activo / Devuelto).
 - **Mini dashboard** en Préstamos: gráficas de barras de préstamos por categoría y de los 5 equipos más prestados.
 - **Exportar a Excel** (.xlsx) con las mismas columnas de la tabla.
-- **Restablecer datos de ejemplo**, con confirmación previa. Vuelve a los 60 equipos y 11 colaboradores de ejemplo y deja el historial vacío. No existe un botón para vaciar todo el inventario de una vez.
+- **Restablecer datos de ejemplo**, con confirmación previa. Vuelve a los 60 equipos, 11 colaboradores y 3 técnicos de ejemplo y deja el historial vacío. El técnico en turno se conserva si sigue en la lista de ejemplo. No existe un botón para vaciar todo el inventario de una vez.
 - **Gestión del inventario (CRUD de equipos):**
   - **+ Agregar equipo:** formulario con los 8 atributos. Todos son obligatorios excepto la imagen; si no hay foto, se usa la ilustración SVG de la categoría. El serial debe ser único (se compara sin importar mayúsculas). El estado inicial puede ser Disponible o En mantenimiento: "Prestado" solo se registra con un préstamo.
   - **Foto del equipo:** botón **"Subir foto"** (en el celular deja usar la cámara o la galería) y una zona para **arrastrar y soltar** la imagen. Se acepta solo una imagen de máximo 10 MB. En el navegador se reduce a **600 px de ancho** con `<canvas>` y se comprime a **JPEG (calidad 0,75)**: una foto de varios MB queda en unos 40–90 KB y se guarda como *data URL* junto al equipo en `localStorage`. Hay vista previa, botón **"Quitar foto"** y, como opción secundaria, **"Pegar enlace de imagen"**. Si el almacenamiento del navegador (unos 5 MB) se llena, se muestra un mensaje claro y no se guarda nada a medias.
@@ -164,6 +167,7 @@ Tampoco la pide el PDF: es parte de la gestión de datos propios de la empresa.
   - **Vista previa** antes de confirmar: cuántas filas son válidas, la lista de filas con errores (número de fila, serial y motivo) y una tabla con los equipos que se van a agregar.
   - Los equipos se **agregan** al final del inventario, sin reemplazarlo. Los seriales que ya existen, o que se repiten dentro del archivo, se rechazan.
 - **Gestión de colaboradores** (vista **Colaboradores**, `/colaboradores`): buscador por nombre, cargo o área, tarjetas con los préstamos activos de cada persona, y agregar, editar y eliminar. Nombre (solo letras), documento y correo únicos, cargo y área obligatorios. Un colaborador con **préstamos activos** no se puede eliminar. Los préstamos ya registrados conservan los datos del colaborador de ese momento.
+- **Gestión de técnicos de TI** (pestaña **Técnicos de TI** en `/colaboradores`): agregar, editar y eliminar. El nombre es obligatorio (3 a 60 caracteres: letras, números, espacios, puntos y guiones) y no se repite. Un técnico con **movimientos registrados** (préstamos o devoluciones) no se puede eliminar. Si se elimina el técnico en turno, el turno queda vacío.
 - **Formulario de contacto validado:**
   - Nombre y apellidos: solo letras, máximo 20 caracteres.
   - Correo: validado con regex.
@@ -273,17 +277,20 @@ prestamos-equipos-react/
 │   │   ├── imagenes.js           # validar y comprimir fotos con canvas (600 px, JPEG)
 │   │   ├── importarInventario.js # plantilla, leer Excel/CSV y validar filas (SheetJS)
 │   │   ├── colaboradores.js      # validar y buscar colaboradores, contar préstamos activos
+│   │   ├── tecnicos.js           # validar técnicos de TI, contar sus movimientos
 │   │   ├── validaciones.js       # validaciones del formulario de contacto (regex)
 │   │   ├── almacenamiento.js     # leer/guardar en localStorage
 │   │   └── texto.js              # plurales
 │   ├── data/                     # Contenido fijo (arreglos de objetos)
 │   │   ├── perfil.js  stack.js  testimonios.js  propuesta.js  navegacion.js
+│   │   └── tecnicos.js           # 3 técnicos de TI de ejemplo
 │   ├── components/
 │   │   ├── layout/               # Layout, Header, Navbar, Footer, BotonTema
 │   │   ├── animaciones/          # Revelar (entrada al hacer scroll), NumeroAnimado (contador)
 │   │   ├── comunes/              # TituloPagina, Cargando, BadgeEstado, CampoFormulario, RedesSociales, Notificaciones, Modal
 │   │   ├── inventario/           # FormularioEquipo, CampoFoto, AdministrarEquipo (Editar/Eliminar), ImportarInventario
 │   │   ├── colaboradores/        # TarjetaColaborador, FormularioColaborador
+│   │   ├── tecnicos/             # GestionTecnicos, FormularioTecnico, SelectorTecnico, AvisoSinTecnico
 │   │   ├── equipos/              # TarjetaEquipo, ListaEquipos, ListaSkeleton, Paginacion, Filtros, ContadorEstados, SidebarDetalle
 │   │   ├── prestamos/            # AccionesEquipo, FormularioPrestamo, FormularioDevolucion, RelojActual, TablaHistorial, GraficaBarras
 │   │   ├── inicio/               # Banner, Biografia
@@ -314,7 +321,8 @@ prestamos-equipos-react/
 
 ### 2. Estado global (`PrestamosContext`)
 **Guarda:**
-- el inventario (`equipos`), `colaboradores` e `historial`
+- el inventario (`equipos`), `colaboradores`, `tecnicos` e `historial`
+- el `tecnicoEnTurno`
 - el `equipoSeleccionado` del sidebar
 - los `filtros` aplicados
 - el `tema`
@@ -325,6 +333,7 @@ prestamos-equipos-react/
 - `registrarPrestamo`, `registrarDevolucion`, `marcarReparado`, `restablecerDatos`
 - `agregarEquipo`, `agregarEquipos` (importación), `editarEquipo`, `eliminarEquipo`
 - `agregarColaborador`, `editarColaborador`, `eliminarColaborador`
+- `agregarTecnico`, `editarTecnico`, `eliminarTecnico`, `elegirTecnicoEnTurno`
 - `alternarTema`
 
 Cualquier componente las usa con `usePrestamos()`.
@@ -347,6 +356,15 @@ Cualquier componente las usa con `usePrestamos()`.
 
 - **Fotos:** `CampoFoto` valida el archivo (`validarArchivoImagen()`: tipo `image/*` y máximo 10 MB) y lo comprime con `comprimirImagen()` (canvas a 600 px de ancho y `toDataURL('image/jpeg', 0.75)`). Antes de cambiar el estado, el contexto intenta guardar en `localStorage`; si el navegador responde `QuotaExceededError` (lleno), lanza un error con un mensaje claro que el formulario muestra y no se cambia nada.
 
+### 4.1 Técnicos de TI y técnico en turno
+- **Lista:** `tecnicosGuardados` empieza en `null` = usar los 3 de ejemplo de `src/data/tecnicos.js` ("Juan David Paz Trochez", "Técnico 2" y "Técnico 3"). Al agregar, editar o eliminar se guarda la lista completa en `localStorage` (`prestatech:tecnicos`), con el mismo patrón que los colaboradores.
+- **Técnico en turno:** el contexto guarda solo su **id** en `tecnicoEnTurnoId` (`prestatech:tecnico-en-turno`) y calcula `tecnicoEnTurno` buscándolo en la lista. Si ese id ya no existe, es como no tener técnico.
+- **`SelectorTecnico`** es un componente reutilizable: se usa en el header y dentro de `AvisoSinTecnico` en el sidebar (el panel tapa la página, así se puede elegir sin cerrarlo). Los dos leen y cambian el mismo valor del contexto.
+- **Bloqueo:** sin técnico, `AccionesEquipo` muestra el aviso en lugar de los formularios, y además `registrarPrestamo()` y `registrarDevolucion()` lanzan un error si no hay técnico (doble validación, como en el resto de la app).
+- **Prestado por / Recibido por:** `crearPrestamo()` guarda `prestadoPorId` y `prestadoPor` (copia del nombre); la devolución agrega `recibidoPorId` y `recibidoPor`. Se copia el nombre, como con el colaborador, para que el historial no cambie si después se edita el técnico. El id sirve para `contarMovimientosTecnico()`: un técnico con movimientos no se puede eliminar.
+- **Préstamos antiguos:** los guardados antes de esta función no tienen esos campos; las columnas usan `?? '—'`.
+- **Con backend:** el técnico en turno no se elegiría en un selector, vendría del **inicio de sesión** (el usuario autenticado), y el servidor guardaría quién hizo cada movimiento.
+
 ### 5. Importar inventario (Excel / CSV)
 1. "Importar inventario" abre una ventana con un `<input type="file">`.
 2. `leerArchivoInventario()` carga SheetJS con `import()` dinámico, lee el archivo (`arrayBuffer()` para Excel, `text()` para CSV: son Promesas) y convierte la primera hoja en filas. Los encabezados se reconocen sin importar mayúsculas ni tildes.
@@ -360,17 +378,18 @@ Cualquier componente las usa con `usePrestamos()`.
 ### 7. Préstamo y devolución
 - `registrarPrestamo()`:
   - valida los datos
-  - crea un registro con `crearPrestamo()` (copia de los datos del equipo y del colaborador, y fecha `new Date()`)
+  - exige un técnico en turno
+  - crea un registro con `crearPrestamo()` (copia de los datos del equipo, del colaborador y del técnico en turno como "Prestado por", y fecha `new Date()`)
   - lo agrega al inicio del historial
   - cambia el equipo a Prestado y lo mueve al área del colaborador (`ubicacionColaborador()`)
 - `registrarDevolucion()`:
-  - completa el préstamo activo con la fecha de devolución, la condición y si llegó en las mismas condiciones
+  - completa el préstamo activo con la fecha de devolución, la condición, si llegó en las mismas condiciones y el técnico en turno ("Recibido por")
   - cambia el estado del equipo según esa casilla y lo mueve: a su ubicación original (buen estado) o a la mesa de reparación (`UBICACION_REPARACION`)
 - `marcarReparado()`: el equipo vuelve a Disponible y a su ubicación original.
 - Cada préstamo guarda tres ubicaciones (`ubicacionOriginal`, `ubicacionPrestamo`, `ubicacionDevolucion`) que se ven en la tabla y en el Excel.
 
 ### 8. Historial y Excel
-- `utils/historial.js` define las 16 columnas **una sola vez**. Las usan tanto `TablaHistorial` como `exportarHistorialExcel()`, así la tabla y el Excel siempre coinciden.
+- `utils/historial.js` define las 18 columnas **una sola vez**. Las usan tanto `TablaHistorial` como `exportarHistorialExcel()`, así la tabla y el Excel siempre coinciden.
 - SheetJS se carga con `import()` dinámico, solo cuando se presiona "Exportar a Excel".
 - El dashboard usa `contarAgrupado()` (con `reduce`) para calcular los préstamos por categoría y el ranking de equipos. Las barras son HTML + CSS; su ancho es el valor dividido entre el máximo.
 
@@ -393,19 +412,20 @@ Cualquier componente las usa con `usePrestamos()`.
 | Ciclo de vida | `useEffect` con limpieza: carga inicial (`AbortController`), sidebar (listener de Esc), `RelojActual` (`setInterval`), `NumeroAnimado` (detener animación), avisos (`setTimeout`) |
 | `useState` | página actual, borrador de filtros, formularios, mensajes |
 | `useEffect` para cargar información | carga inicial en `PrestamosProvider.jsx` |
-| `useContext` | `PrestamosContext` + hook `usePrestamos()` (incluye el CRUD de equipos y colaboradores); `NotificacionesContext` + hook `useNotificaciones()` |
+| `useContext` | `PrestamosContext` + hook `usePrestamos()` (incluye el CRUD de equipos, colaboradores y técnicos de TI, y el técnico en turno); `NotificacionesContext` + hook `useNotificaciones()` |
 
 ## Datos de ejemplo
 
 - **Inventario:** 60 equipos de ejemplo (Portátiles 12, Tablets 6, Proyectores 5, Periféricos 12, Audio y video 8, Redes 5, Accesorios 12). Seriales con formato `TI-<prefijo>-0000`.
+- **Técnicos de TI:** "Juan David Paz Trochez" (el autor) y dos de ejemplo, "Técnico 2" y "Técnico 3". Se definen en `src/data/tecnicos.js`.
 - **Colaboradores:** 11 personas de ejemplo con documento, cargo y área inventados. Los correos usan el dominio reservado `.example`, que nunca corresponde a una dirección real.
 - **Testimonios:** 5 testimonios ilustrativos, marcados con la etiqueta "Ejemplo".
 - **Historial:** empieza vacío. Los préstamos se registran en vivo desde la app.
-- **Datos propios:** una empresa puede agregar, editar, eliminar o importar sus equipos y colaboradores. Se guardan solo en su navegador (`localStorage`); "Restablecer datos de ejemplo" vuelve a los datos de ejemplo.
+- **Datos propios:** una empresa puede agregar, editar, eliminar o importar sus equipos, y gestionar sus colaboradores y técnicos de TI. Se guardan solo en su navegador (`localStorage`); "Restablecer datos de ejemplo" vuelve a los datos de ejemplo.
 
 ## Trabajo futuro
 
-- **Inicio de sesión** para técnicos de TI, con roles (administrador / técnico) y registro de quién hizo cada préstamo.
+- **Inicio de sesión** para técnicos de TI, con roles (administrador / técnico). Hoy el técnico se elige en el selector "Técnico en turno"; con login, el técnico en turno sería el **usuario autenticado** y el backend registraría quién hizo cada préstamo y devolución sin que nadie pueda elegir otro nombre.
 - **Backend y base de datos** (por ejemplo Node.js + Express + PostgreSQL o MongoDB). Así el inventario y el historial se comparten entre varios equipos y no dependen del navegador.
 - **Firma o confirmación** del colaborador al recibir el equipo.
 - **Alertas** de préstamos vencidos y **notificaciones por correo** al colaborador.

@@ -22,6 +22,11 @@ export const CLAVES = {
   // Colaboradores propios (agregados, editados o eliminados). Mientras no
   // exista, se usan los 11 colaboradores de ejemplo del JSON.
   colaboradores: 'prestatech:colaboradores',
+  // Técnicos de TI propios (agregados, editados o eliminados). Mientras no
+  // exista, se usan los 3 técnicos de ejemplo de data/tecnicos.js.
+  tecnicos: 'prestatech:tecnicos',
+  // Id del técnico en turno (el que registra préstamos y devoluciones), o null
+  tecnicoEnTurno: 'prestatech:tecnico-en-turno',
   tema: 'prestatech:tema', // 'claro' | 'oscuro'
 }
 

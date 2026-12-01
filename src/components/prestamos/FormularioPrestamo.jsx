@@ -7,12 +7,13 @@ import { validarCondicion, MAX_CONDICION } from '../../utils/prestamos'
  * Formulario "Registrar préstamo" (solo para equipos Disponibles).
  * Props:
  *  - colaboradores: arreglo de colaboradores para el selector
+ *  - tecnico: técnico en turno, que queda como "Prestado por"
  *  - onRegistrar: función que recibe { colaboradorId, condicionEntrega }.
  *                 Si algo no es válido lanza un Error con el mensaje.
  *
  * La fecha y la hora NO se escriben: se toman automáticamente al guardar.
  */
-function FormularioPrestamo({ colaboradores, onRegistrar }) {
+function FormularioPrestamo({ colaboradores, tecnico, onRegistrar }) {
   const [colaboradorId, setColaboradorId] = useState('')
   const [condicion, setCondicion] = useState('')
   const [errores, setErrores] = useState({})
@@ -43,6 +44,11 @@ function FormularioPrestamo({ colaboradores, onRegistrar }) {
       <p className="form-prestamo-fecha">
         Fecha y hora del préstamo: <RelojActual />
         <span>Se registran automáticamente al guardar.</span>
+      </p>
+
+      <p className="form-prestamo-tecnico">
+        Prestado por: <strong>{tecnico.nombreCompleto}</strong>
+        <span>Técnico en turno (se cambia en el encabezado).</span>
       </p>
 
       <CampoFormulario
