@@ -10,8 +10,11 @@ import AccionesEquipo from '../components/prestamos/AccionesEquipo'
 import Modal from '../components/comunes/Modal'
 import FormularioEquipo from '../components/inventario/FormularioEquipo'
 import AdministrarEquipo from '../components/inventario/AdministrarEquipo'
+import ImportarInventario from '../components/inventario/ImportarInventario'
 import { usePrestamos } from '../context/PrestamosContext'
 import { useNotificaciones } from '../context/NotificacionesContext'
+import { descargarPlantilla } from '../utils/importarInventario'
+import { pluralizar } from '../utils/texto'
 import {
   paginar,
   calcularTotalPaginas,
@@ -30,7 +33,8 @@ import './Equipos.css'
  * 2. Guarda en un estado local la página actual (empieza en 1).
  * 3. Recorta la lista filtrada con paginar() para mostrar solo 10 tarjetas.
  * 4. Administra el inventario: "+ Agregar equipo" y, desde el sidebar,
- *    "Editar" y "Eliminar" (CRUD guardado en el PrestamosContext).
+ *    "Editar" y "Eliminar" (CRUD guardado en el PrestamosContext), además de
+ *    "Importar inventario" desde Excel/CSV y "Descargar plantilla".
  */
 function Equipos() {
   const {
@@ -46,6 +50,7 @@ function Equipos() {
     seleccionarEquipo,
     cerrarDetalle,
     agregarEquipo,
+    agregarEquipos,
     editarEquipo,
     eliminarEquipo,
     ubicacionOriginalDe,
@@ -58,7 +63,8 @@ function Equipos() {
   // Vive aquí y no dentro de <Filtros> para que los contadores de estado
   // puedan cambiar también el selector "Estado".
   const [borrador, setBorrador] = useState(filtros)
-  // Ventana abierta: null (ninguna), { tipo: 'agregar' } o { tipo: 'editar', equipo }
+  // Ventana abierta: null (ninguna), { tipo: 'agregar' }, { tipo: 'importar' }
+  // o { tipo: 'editar', equipo }
   const [modal, setModal] = useState(null)
 
   // Si el usuario sale de esta vista con el sidebar abierto, se cierra
@@ -126,6 +132,26 @@ function Equipos() {
     seleccionarEquipo(nuevo)
   }
 
+  // "Importar" en la vista previa: se agregan las filas válidas
+  const manejarImportar = (listaDatos) => {
+    const cantidad = agregarEquipos(listaDatos)
+    setModal(null)
+    notificar({
+      tipo: 'exito',
+      titulo: 'Inventario importado',
+      mensaje: `Se agregaron ${pluralizar(cantidad, 'equipo', 'equipos')} al final del inventario.`,
+    })
+  }
+
+  // "Descargar plantilla": SheetJS genera el .xlsx (función async)
+  const manejarPlantilla = async () => {
+    try {
+      await descargarPlantilla()
+    } catch {
+      notificar({ tipo: 'error', titulo: 'No se pudo descargar', mensaje: 'Inténtalo de nuevo en unos segundos.' })
+    }
+  }
+
   // "Editar" en el sidebar: se cierra el sidebar y se abre el formulario
   const abrirEdicion = (equipo) => {
     cerrarDetalle()
@@ -187,6 +213,12 @@ function Equipos() {
         <div className="equipos-gestion">
           <button type="button" className="boton boton-primario" onClick={() => setModal({ tipo: 'agregar' })}>
             + Agregar equipo
+          </button>
+          <button type="button" className="boton boton-secundario" onClick={() => setModal({ tipo: 'importar' })}>
+            Importar inventario
+          </button>
+          <button type="button" className="boton boton-secundario" onClick={manejarPlantilla}>
+            Descargar plantilla
           </button>
         </div>
 
@@ -251,6 +283,12 @@ function Equipos() {
       {modal?.tipo === 'agregar' && (
         <Modal titulo="Agregar equipo" onCerrar={cerrarModal}>
           <FormularioEquipo onGuardar={manejarAgregar} onCancelar={cerrarModal} />
+        </Modal>
+      )}
+
+      {modal?.tipo === 'importar' && (
+        <Modal titulo="Importar inventario desde Excel o CSV" ancho="grande" onCerrar={cerrarModal}>
+          <ImportarInventario onImportar={manejarImportar} onCancelar={cerrarModal} />
         </Modal>
       )}
 

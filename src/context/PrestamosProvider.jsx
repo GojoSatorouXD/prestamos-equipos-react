@@ -296,6 +296,24 @@ function PrestamosProvider({ children }) {
   }
 
   /**
+   * Agrega VARIOS equipos a la vez (importación desde Excel/CSV).
+   * Se agregan al inventario existente, sin reemplazarlo. Cada equipo se
+   * valida contra el inventario + los que ya se agregaron en esta misma
+   * importación, así tampoco se repiten seriales dentro del archivo.
+   * @param {Array<object>} listaDatos - los 8 atributos de cada equipo
+   * @returns {number} cuántos equipos se agregaron
+   */
+  const agregarEquipos = (listaDatos) => {
+    const nuevoInventario = [...equiposBase]
+    listaDatos.forEach((datos) => {
+      lanzarSiHayErrores(validarEquipo(datos, nuevoInventario))
+      nuevoInventario.push({ id: siguienteId(nuevoInventario, idsEquiposEnHistorial()), ...prepararEquipo(datos) })
+    })
+    setInventarioGuardado(nuevoInventario)
+    return listaDatos.length
+  }
+
+  /**
    * Edita los atributos de un equipo. El estado NO se edita aquí:
    * solo cambia con préstamo, devolución o reparación.
    * La ubicación del formulario es la ORIGINAL (bodega u oficina de TI).
@@ -387,6 +405,7 @@ function PrestamosProvider({ children }) {
     marcarReparado,
     restablecerDatos,
     agregarEquipo,
+    agregarEquipos,
     editarEquipo,
     eliminarEquipo,
     obtenerPrestamoActivo,
