@@ -1,3 +1,18 @@
+/* "Gestionar colaboradores": enlace secundario, pequeño */
+.prestamos-enlace-colaboradores {
+  margin: -8px 0 16px;
+  font-size: 0.9rem;
+}
+
+.prestamos-enlace-colaboradores a {
+  color: var(--color-primario);
+  text-underline-offset: 3px;
+}
+
+.prestamos-enlace-colaboradores a:hover {
+  color: var(--color-primario-hover);
+}
+
 .prestamos-barra {
   display: flex;
   flex-wrap: wrap;
@@ -40,19 +55,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-/* Botón de acción destructiva (rojo) */
-.boton-peligro {
-  border-color: var(--color-prestado);
-  color: var(--color-prestado);
-  background-color: var(--color-prestado-fondo);
-}
-
-/* :not(:disabled) iguala la especificidad del hover del botón secundario */
-.boton-peligro:hover:not(:disabled) {
-  border-color: var(--color-prestado);
-  box-shadow: 0 0 22px -6px var(--color-prestado);
 }
 
 .prestamos-botones .boton:disabled {

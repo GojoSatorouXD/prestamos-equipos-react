@@ -15,7 +15,7 @@ Requisitos completos en `docs/requisitos.pdf`. Ante cualquier duda, ese PDF mand
 
 ## Stack
 - Vite + React (JavaScript, sin TypeScript)
-- react-router-dom: 5 vistas obligatorias + 1 vista extra ("Préstamos")
+- react-router-dom: 5 vistas obligatorias + vistas extra ("Préstamos" y, en la rama `gestion-inventario`, "Colaboradores")
 - CSS propio con variables, diseño responsive. Línea de diseño "Tech oscuro con neón": fondo #0B0F19, vidrio esmerilado, degradado violeta → cian, Inter + Space Grotesk. El oscuro es el tema por defecto; el claro mantiene la identidad violeta/cian
 - Framer Motion: transiciones entre vistas, scroll (`Revelar`), contadores (`NumeroAnimado`), toasts (`NotificacionesContext`), skeletons, barras del dashboard
 - Datos en `public/data/equipos.json` y `public/data/colaboradores.json`, cargados con fetch
@@ -141,6 +141,7 @@ Requisitos completos en `docs/requisitos.pdf`. Ante cualquier duda, ese PDF mand
 19. ✅ Fotos reales de los equipos (Wikimedia Commons) + créditos en el README
 20. ✅ Inicio: saludo directo arriba de todo
 21. ✅ Ubicación dinámica (préstamo, devolución, mantenimiento, reparación) en sidebar, tabla y Excel
+22. ✅ Rama `gestion-inventario`: CRUD de equipos (agregar / editar / eliminar), importar inventario desde Excel/CSV con vista previa y plantilla, CRUD de colaboradores en su propia vista `/colaboradores` (navbar después de Préstamos; en Préstamos solo queda el enlace "Gestionar colaboradores"). Foto del equipo subida y comprimida en el navegador. Los JSON no se modifican: el inventario y los colaboradores propios se guardan en localStorage (`prestatech:inventario`, `prestatech:colaboradores`) y "Restablecer" los deshace. Sin botón para vaciar todo el inventario
 
 ## Entregables
 - [x] Repositorio en GitHub con README (módulos, funcionamiento, cómo correrlo, trabajo futuro: login y backend)

@@ -5,6 +5,7 @@ export const enlaces = [
   { ruta: '/', texto: 'Inicio' },
   { ruta: '/equipos', texto: 'Equipos' },
   { ruta: '/prestamos', texto: 'Préstamos' }, // vista extra (historial)
+  { ruta: '/colaboradores', texto: 'Colaboradores' }, // vista extra (CRUD)
   { ruta: '/stack', texto: 'Stack' },
   { ruta: '/contacto', texto: 'Contacto' },
   { ruta: '/propuesta', texto: 'Propuesta' },

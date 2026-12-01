@@ -1,0 +1,19 @@
+.administrar-equipo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+/* Editar y Eliminar del mismo ancho, lado a lado */
+.administrar-equipo-botones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.administrar-equipo-nota {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-texto-suave);
+}

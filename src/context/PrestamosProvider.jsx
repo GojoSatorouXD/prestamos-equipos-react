@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { PrestamosContext } from './PrestamosContext'
 import { obtenerEquipos, obtenerColaboradores } from '../services/equiposService'
 import { filtrarEquipos, contarPorEstado, FILTROS_INICIALES } from '../utils/equipos'
-import { CLAVES, leerLocal, guardarLocal, borrarLocal } from '../utils/almacenamiento'
+import { CLAVES, GUARDADO, MENSAJE_SIN_ESPACIO, leerLocal, guardarLocal, borrarLocal } from '../utils/almacenamiento'
+import { useNotificaciones } from './NotificacionesContext'
 import {
   aplicarEstadosGuardados,
   buscarPrestamoActivo,
@@ -12,6 +13,18 @@ import {
   ubicacionColaborador,
   UBICACION_REPARACION,
 } from '../utils/prestamos'
+import { validarEquipo, prepararEquipo, siguienteId } from '../utils/inventario'
+import { validarColaborador, prepararColaborador, contarPrestamosActivos } from '../utils/colaboradores'
+
+/**
+ * Lee de localStorage una lista guardada (inventario o colaboradores).
+ * Si no existe o no es un arreglo (dato dañado) devuelve null,
+ * y la app usa los datos de ejemplo del JSON.
+ */
+function leerLista(clave) {
+  const guardado = leerLocal(clave, null)
+  return Array.isArray(guardado) ? guardado : null
+}
 
 /**
  * Tema al abrir la app: el guardado en localStorage o, si no hay,
@@ -29,6 +42,8 @@ function temaInicial() {
  *
  * Maneja:
  *  - equipos, colaboradores, cargando, error -> carga inicial con fetch
+ *  - inventarioGuardado                       -> CRUD de equipos (en localStorage)
+ *  - colaboradoresGuardados                   -> CRUD de colaboradores (en localStorage)
  *  - estadosGuardados, ubicacionesGuardadas,
  *    historial                                -> préstamos (en localStorage)
  *  - equipoSeleccionado                       -> equipo que se muestra en el sidebar
@@ -36,9 +51,9 @@ function temaInicial() {
  *  - tema                                     -> 'claro' u 'oscuro'
  */
 function PrestamosProvider({ children }) {
-  // Datos que llegan de los archivos JSON
-  const [equiposBase, setEquiposBase] = useState([])
-  const [colaboradores, setColaboradores] = useState([])
+  // Datos que llegan de los archivos JSON (los 60 equipos de ejemplo)
+  const [equiposJson, setEquiposJson] = useState([])
+  const [colaboradoresJson, setColaboradoresJson] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
 
@@ -49,6 +64,12 @@ function PrestamosProvider({ children }) {
   // equipos que se movieron; "original" se guarda para poder restaurarla.
   const [ubicacionesGuardadas, setUbicacionesGuardadas] = useState(() => leerLocal(CLAVES.ubicaciones, {}))
   const [historial, setHistorial] = useState(() => leerLocal(CLAVES.historial, []))
+  // Inventario propio de la empresa (CRUD). null = nunca se ha modificado:
+  // se usa el del JSON. Al agregar, editar o eliminar el primer equipo se
+  // guarda aquí una COPIA completa del inventario y desde entonces se usa esa.
+  const [inventarioGuardado, setInventarioGuardado] = useState(() => leerLista(CLAVES.inventario))
+  // Lo mismo con los colaboradores: null = usar los 11 de ejemplo del JSON
+  const [colaboradoresGuardados, setColaboradoresGuardados] = useState(() => leerLista(CLAVES.colaboradores))
 
   // Se guarda solo el id: el equipo se busca en la lista actualizada,
   // así el sidebar muestra al instante el estado nuevo tras un préstamo
@@ -72,8 +93,8 @@ function PrestamosProvider({ children }) {
           obtenerEquipos(controlador.signal),
           obtenerColaboradores(controlador.signal),
         ])
-        setEquiposBase(datosEquipos)
-        setColaboradores(datosColaboradores)
+        setEquiposJson(datosEquipos)
+        setColaboradoresJson(datosColaboradores)
       } catch (err) {
         // Si la cancelamos nosotros (AbortError) no es un error real
         if (err.name !== 'AbortError') {
@@ -95,18 +116,48 @@ function PrestamosProvider({ children }) {
   // ---------------------------------------------------------
   // Persistencia: cada vez que cambian los estados o el historial,
   // se guardan en localStorage.
+  // Si el navegador se quedó sin espacio (por las fotos de los equipos),
+  // se avisa con un toast en lugar de fallar en silencio.
   // ---------------------------------------------------------
-  useEffect(() => {
-    guardarLocal(CLAVES.estados, estadosGuardados)
-  }, [estadosGuardados])
+  const { notificar } = useNotificaciones()
+  // useCallback: la función no cambia entre renders (se usa en los efectos)
+  const avisarSiNoHayEspacio = useCallback(
+    (resultado) => {
+      if (resultado === GUARDADO.sinEspacio) {
+        notificar({
+          tipo: 'error',
+          titulo: 'Almacenamiento lleno',
+          mensaje: `${MENSAJE_SIN_ESPACIO} El último cambio se perderá al recargar la página.`,
+        })
+      }
+    },
+    [notificar],
+  )
 
   useEffect(() => {
-    guardarLocal(CLAVES.ubicaciones, ubicacionesGuardadas)
-  }, [ubicacionesGuardadas])
+    avisarSiNoHayEspacio(guardarLocal(CLAVES.estados, estadosGuardados))
+  }, [estadosGuardados, avisarSiNoHayEspacio])
 
   useEffect(() => {
-    guardarLocal(CLAVES.historial, historial)
-  }, [historial])
+    avisarSiNoHayEspacio(guardarLocal(CLAVES.ubicaciones, ubicacionesGuardadas))
+  }, [ubicacionesGuardadas, avisarSiNoHayEspacio])
+
+  useEffect(() => {
+    avisarSiNoHayEspacio(guardarLocal(CLAVES.historial, historial))
+  }, [historial, avisarSiNoHayEspacio])
+
+  // El inventario propio solo se guarda si existe (null = usar el JSON).
+  // Las acciones del CRUD ya lo guardaron antes con guardarListaOFallar();
+  // este efecto se encarga sobre todo de borrarlo al restablecer.
+  useEffect(() => {
+    if (inventarioGuardado === null) borrarLocal(CLAVES.inventario)
+    else guardarLocal(CLAVES.inventario, inventarioGuardado)
+  }, [inventarioGuardado])
+
+  useEffect(() => {
+    if (colaboradoresGuardados === null) borrarLocal(CLAVES.colaboradores)
+    else guardarLocal(CLAVES.colaboradores, colaboradoresGuardados)
+  }, [colaboradoresGuardados])
 
   // ---------------------------------------------------------
   // Efecto del tema: cada vez que cambia "tema" se actualiza el
@@ -122,7 +173,10 @@ function PrestamosProvider({ children }) {
   // Valores calculados a partir del estado (no se guardan en useState
   // porque siempre se pueden obtener de otros estados).
   // ---------------------------------------------------------
-  const equipos = aplicarEstadosGuardados(equiposBase, estadosGuardados, ubicacionesGuardadas)
+  // Inventario de trabajo: el propio de la empresa o, si no hay, el del JSON
+  const equiposBase = inventarioGuardado ?? equiposJson
+  const colaboradores = colaboradoresGuardados ?? colaboradoresJson
+  const equipos =aplicarEstadosGuardados(equiposBase, estadosGuardados, ubicacionesGuardadas)
   const equiposFiltrados = filtrarEquipos(equipos, filtros)
   // El conteo usa el inventario TOTAL, no la lista filtrada
   const conteo = contarPorEstado(equipos)
@@ -252,17 +306,181 @@ function PrestamosProvider({ children }) {
     return moverEquipo(equipoId, null)
   }
 
+  // ---------------------------------------------------------
+  // Acciones: CRUD del inventario (agregar, editar, eliminar).
+  // Igual que los préstamos: validan otra vez y, si algo no es válido,
+  // lanzan un Error con el mensaje para el usuario.
+  // Nunca se modifica el arreglo anterior: se crea uno NUEVO con
+  // [...lista, nuevo], map (editar) o filter (eliminar).
+  // ---------------------------------------------------------
+
+  // Lanza el primer mensaje de error de una validación (si hay alguno)
+  const lanzarSiHayErrores = (errores) => {
+    const primerError = Object.values(errores)[0]
+    if (primerError) throw new Error(primerError)
+  }
+
+  /**
+   * Guarda una lista (inventario o colaboradores) en localStorage ANTES de
+   * cambiar el estado. Si no hay espacio lanza un Error con un mensaje
+   * claro: el formulario lo muestra y no se pierde nada de lo que había.
+   * Así una foto que no cabe nunca "aparece" para luego desaparecer al recargar.
+   */
+  const guardarListaOFallar = (clave, lista) => {
+    if (guardarLocal(clave, lista) === GUARDADO.sinEspacio) throw new Error(MENSAJE_SIN_ESPACIO)
+  }
+
+  const guardarInventario = (nuevoInventario) => {
+    guardarListaOFallar(CLAVES.inventario, nuevoInventario)
+    setInventarioGuardado(nuevoInventario)
+  }
+
+  const guardarColaboradores = (nuevaLista) => {
+    guardarListaOFallar(CLAVES.colaboradores, nuevaLista)
+    setColaboradoresGuardados(nuevaLista)
+  }
+
+  // Ids de equipos que aparecen en el historial (para no reutilizarlos)
+  const idsEquiposEnHistorial = () => historial.map((prestamo) => prestamo.equipoId)
+
+  /**
+   * Agrega un equipo nuevo al final del inventario.
+   * @param {object} datos - los 8 atributos del formulario (la imagen es opcional)
+   * @returns {object} el equipo creado, con su id
+   */
+  const agregarEquipo = (datos) => {
+    lanzarSiHayErrores(validarEquipo(datos, equiposBase))
+    const nuevo = { id: siguienteId(equiposBase, idsEquiposEnHistorial()), ...prepararEquipo(datos) }
+    guardarInventario([...equiposBase, nuevo])
+    return nuevo
+  }
+
+  /**
+   * Agrega VARIOS equipos a la vez (importación desde Excel/CSV).
+   * Se agregan al inventario existente, sin reemplazarlo. Cada equipo se
+   * valida contra el inventario + los que ya se agregaron en esta misma
+   * importación, así tampoco se repiten seriales dentro del archivo.
+   * @param {Array<object>} listaDatos - los 8 atributos de cada equipo
+   * @returns {number} cuántos equipos se agregaron
+   */
+  const agregarEquipos = (listaDatos) => {
+    const nuevoInventario = [...equiposBase]
+    listaDatos.forEach((datos) => {
+      lanzarSiHayErrores(validarEquipo(datos, nuevoInventario))
+      nuevoInventario.push({ id: siguienteId(nuevoInventario, idsEquiposEnHistorial()), ...prepararEquipo(datos) })
+    })
+    guardarInventario(nuevoInventario)
+    return listaDatos.length
+  }
+
+  /**
+   * Edita los atributos de un equipo. El estado NO se edita aquí:
+   * solo cambia con préstamo, devolución o reparación.
+   * La ubicación del formulario es la ORIGINAL (bodega u oficina de TI).
+   * @returns {object} el equipo editado
+   */
+  const editarEquipo = (equipoId, datos) => {
+    const anterior = equiposBase.find((e) => e.id === equipoId)
+    if (!anterior) throw new Error('El equipo ya no existe en el inventario.')
+    lanzarSiHayErrores(validarEquipo(datos, equiposBase, { idActual: equipoId, validarEstado: false }))
+
+    const editado = { id: equipoId, ...prepararEquipo({ ...datos, estado: anterior.estado }) }
+    guardarInventario(equiposBase.map((equipo) => (equipo.id === equipoId ? editado : equipo)))
+
+    // Si el equipo está fuera de su sitio (prestado o en reparación) se
+    // actualiza la ubicación a la que volverá; la actual no cambia.
+    if (ubicacionesGuardadas[equipoId]) {
+      setUbicacionesGuardadas((anteriores) => ({
+        ...anteriores,
+        [equipoId]: { ...anteriores[equipoId], original: editado.ubicacion },
+      }))
+    }
+    return editado
+  }
+
+  /**
+   * Elimina un equipo del inventario. Un equipo Prestado NO se puede
+   * eliminar: primero hay que registrar su devolución.
+   * Sus préstamos anteriores se quedan en el historial (son una copia).
+   * @returns {object} el equipo eliminado
+   */
+  const eliminarEquipo = (equipoId) => {
+    const equipo = equipos.find((e) => e.id === equipoId)
+    if (!equipo) throw new Error('El equipo ya no existe en el inventario.')
+    if (equipo.estado === 'Prestado' || buscarPrestamoActivo(historial, equipoId))
+      throw new Error('No se puede eliminar un equipo prestado. Registra primero su devolución.')
+
+    guardarInventario(equiposBase.filter((e) => e.id !== equipoId))
+    // Se borra también lo guardado de ese equipo (estado y ubicación)
+    const sinEsteEquipo = (anteriores) => {
+      const copia = { ...anteriores }
+      delete copia[equipoId]
+      return copia
+    }
+    setEstadosGuardados(sinEsteEquipo)
+    setUbicacionesGuardadas(sinEsteEquipo)
+    if (equipoSeleccionadoId === equipoId) setEquipoSeleccionadoId(null)
+    return equipo
+  }
+
+  // ---------------------------------------------------------
+  // Acciones: CRUD de colaboradores (mismo patrón que los equipos)
+  // ---------------------------------------------------------
+
+  // Ids de colaboradores que aparecen en el historial (para no reutilizarlos)
+  const idsColaboradoresEnHistorial = () => historial.map((prestamo) => prestamo.colaboradorId)
+
+  /** Agrega un colaborador. @returns {object} el colaborador creado */
+  const agregarColaborador = (datos) => {
+    lanzarSiHayErrores(validarColaborador(datos, colaboradores))
+    const nuevo = { id: siguienteId(colaboradores, idsColaboradoresEnHistorial()), ...prepararColaborador(datos) }
+    guardarColaboradores([...colaboradores, nuevo])
+    return nuevo
+  }
+
+  /**
+   * Edita un colaborador. Los préstamos ya registrados no cambian:
+   * guardan una copia de sus datos del momento (como la hoja de papel).
+   * @returns {object} el colaborador editado
+   */
+  const editarColaborador = (colaboradorId, datos) => {
+    if (!colaboradores.some((c) => c.id === colaboradorId)) throw new Error('El colaborador ya no existe.')
+    lanzarSiHayErrores(validarColaborador(datos, colaboradores, colaboradorId))
+    const editado = { id: colaboradorId, ...prepararColaborador(datos) }
+    guardarColaboradores(colaboradores.map((c) => (c.id === colaboradorId ? editado : c)))
+    return editado
+  }
+
+  /**
+   * Elimina un colaborador. Si tiene préstamos activos NO se puede:
+   * primero hay que registrar la devolución de esos equipos.
+   * @returns {object} el colaborador eliminado
+   */
+  const eliminarColaborador = (colaboradorId) => {
+    const colaborador = colaboradores.find((c) => c.id === colaboradorId)
+    if (!colaborador) throw new Error('El colaborador ya no existe.')
+    if (contarPrestamosActivos(historial, colaboradorId) > 0)
+      throw new Error(`${colaborador.nombreCompleto} tiene préstamos activos. Registra primero la devolución de sus equipos.`)
+    guardarColaboradores(colaboradores.filter((c) => c.id !== colaboradorId))
+    return colaborador
+  }
+
   /**
    * Borra lo guardado en localStorage y vuelve a los datos de ejemplo:
-   * estados y ubicaciones del JSON e historial vacío.
+   * los 60 equipos y los 11 colaboradores del JSON (sin los agregados,
+   * editados o eliminados), estados y ubicaciones iniciales e historial vacío.
    */
   const restablecerDatos = () => {
     borrarLocal(CLAVES.estados)
     borrarLocal(CLAVES.ubicaciones)
     borrarLocal(CLAVES.historial)
+    borrarLocal(CLAVES.inventario)
+    borrarLocal(CLAVES.colaboradores)
     setEstadosGuardados({})
     setUbicacionesGuardadas({})
     setHistorial([])
+    setInventarioGuardado(null)
+    setColaboradoresGuardados(null)
     setEquipoSeleccionadoId(null)
   }
 
@@ -290,6 +508,13 @@ function PrestamosProvider({ children }) {
     registrarDevolucion,
     marcarReparado,
     restablecerDatos,
+    agregarEquipo,
+    agregarEquipos,
+    editarEquipo,
+    eliminarEquipo,
+    agregarColaborador,
+    editarColaborador,
+    eliminarColaborador,
     obtenerPrestamoActivo,
     ubicacionOriginalDe,
   }

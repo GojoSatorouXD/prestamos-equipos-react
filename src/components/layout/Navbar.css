@@ -40,7 +40,9 @@
   cursor: pointer;
 }
 
-@media (max-width: 760px) {
+/* Con 7 vistas, el menú horizontal necesita unos 900 px: por debajo
+   de 920 px se cambia al botón ☰ (antes era 760 px) */
+@media (max-width: 920px) {
   .navbar-boton {
     display: block;
   }
@@ -61,5 +63,10 @@
 
   .navbar-lista.abierta {
     display: flex;
+    /* Celular en horizontal (poca altura): el menú tiene su propio scroll
+       para que ningún enlace quede fuera de la pantalla */
+    max-height: calc(100vh - var(--alto-header));
+    max-height: calc(100dvh - var(--alto-header));
+    overflow-y: auto;
   }
 }

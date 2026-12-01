@@ -15,8 +15,8 @@ import './Prestamos.css'
 /**
  * Vista extra: Préstamos (/prestamos)
  * Mini dashboard (préstamos por categoría y equipos más prestados),
- * historial de préstamos y devoluciones, exportar a Excel y
- * restablecer datos de ejemplo.
+ * historial de préstamos y devoluciones, exportar a Excel,
+ * restablecer datos de ejemplo y un enlace a la vista Colaboradores.
  */
 function Prestamos() {
   const { historial, cargando, restablecerDatos } = usePrestamos()
@@ -53,15 +53,16 @@ function Prestamos() {
   const manejarRestablecer = () => {
     const confirmado = window.confirm(
       '¿Restablecer los datos de ejemplo?\n\n' +
-        `Se borrará el historial (${pluralizar(resumen.total, 'préstamo', 'préstamos')}) y todos los equipos volverán a su estado inicial. ` +
-        'Esta acción no se puede deshacer.',
+        `Se borrará el historial (${pluralizar(resumen.total, 'préstamo', 'préstamos')}), todos los equipos volverán a su estado inicial ` +
+        'y se desharán los equipos y colaboradores agregados, editados o eliminados ' +
+        '(vuelven los 60 equipos y 11 colaboradores de ejemplo). Esta acción no se puede deshacer.',
     )
     if (!confirmado) return
     restablecerDatos()
     notificar({
       tipo: 'aviso',
       titulo: 'Datos restablecidos',
-      mensaje: 'Historial vacío y equipos en su estado inicial.',
+      mensaje: 'Historial vacío; equipos y colaboradores de ejemplo en su estado inicial.',
     })
   }
 
@@ -71,6 +72,11 @@ function Prestamos() {
         titulo="Historial de préstamos"
         subtitulo="Registro digital de cada préstamo y devolución: quién recibió el equipo, cuándo y en qué condiciones."
       />
+
+      {/* Enlace pequeño a la vista de colaboradores (quién puede recibir equipos) */}
+      <p className="prestamos-enlace-colaboradores">
+        <Link to="/colaboradores">Gestionar colaboradores →</Link>
+      </p>
 
       {cargando ? (
         <Cargando mensaje="Cargando historial…" />
