@@ -16,6 +16,9 @@ export const CLAVES = {
   estados: 'prestatech:estados', // { idEquipo: 'Prestado', ... }
   ubicaciones: 'prestatech:ubicaciones', // { idEquipo: { actual, original }, ... }
   historial: 'prestatech:historial', // arreglo de préstamos
+  // Inventario propio de la empresa (equipos agregados, editados o
+  // eliminados). Mientras no exista, se usan los 60 equipos del JSON.
+  inventario: 'prestatech:inventario',
   tema: 'prestatech:tema', // 'claro' | 'oscuro'
 }
 

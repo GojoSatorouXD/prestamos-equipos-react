@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import TituloPagina from '../components/comunes/TituloPagina'
 import ListaSkeleton from '../components/equipos/ListaSkeleton'
 import ContadorEstados from '../components/equipos/ContadorEstados'
@@ -7,7 +7,11 @@ import ListaEquipos from '../components/equipos/ListaEquipos'
 import Paginacion from '../components/equipos/Paginacion'
 import SidebarDetalle from '../components/equipos/SidebarDetalle'
 import AccionesEquipo from '../components/prestamos/AccionesEquipo'
+import Modal from '../components/comunes/Modal'
+import FormularioEquipo from '../components/inventario/FormularioEquipo'
+import AdministrarEquipo from '../components/inventario/AdministrarEquipo'
 import { usePrestamos } from '../context/PrestamosContext'
+import { useNotificaciones } from '../context/NotificacionesContext'
 import {
   paginar,
   calcularTotalPaginas,
@@ -25,6 +29,8 @@ import './Equipos.css'
  * 1. Lee del contexto el inventario, la lista ya filtrada y los filtros aplicados.
  * 2. Guarda en un estado local la página actual (empieza en 1).
  * 3. Recorta la lista filtrada con paginar() para mostrar solo 10 tarjetas.
+ * 4. Administra el inventario: "+ Agregar equipo" y, desde el sidebar,
+ *    "Editar" y "Eliminar" (CRUD guardado en el PrestamosContext).
  */
 function Equipos() {
   const {
@@ -37,8 +43,14 @@ function Equipos() {
     aplicarFiltros,
     limpiarFiltros,
     equipoSeleccionado,
+    seleccionarEquipo,
     cerrarDetalle,
+    agregarEquipo,
+    editarEquipo,
+    eliminarEquipo,
+    ubicacionOriginalDe,
   } = usePrestamos()
+  const { notificar } = useNotificaciones()
 
   // Estado local: solo esta vista necesita saber en qué página está
   const [paginaActual, setPaginaActual] = useState(1)
@@ -46,6 +58,8 @@ function Equipos() {
   // Vive aquí y no dentro de <Filtros> para que los contadores de estado
   // puedan cambiar también el selector "Estado".
   const [borrador, setBorrador] = useState(filtros)
+  // Ventana abierta: null (ninguna), { tipo: 'agregar' } o { tipo: 'editar', equipo }
+  const [modal, setModal] = useState(null)
 
   // Si el usuario sale de esta vista con el sidebar abierto, se cierra
   // (limpieza al desmontar). Así no reaparece abierto al volver.
@@ -54,10 +68,13 @@ function Equipos() {
   }, [cerrarDetalle])
 
   const totalPaginas = calcularTotalPaginas(equiposFiltrados.length)
-  const equiposDeLaPagina = paginar(equiposFiltrados, paginaActual)
+  // Si se elimina el último equipo de la última página, esa página deja de
+  // existir: Math.min hace que se muestre la anterior en lugar de una vacía
+  const pagina = Math.min(paginaActual, totalPaginas)
+  const equiposDeLaPagina = paginar(equiposFiltrados, pagina)
 
   // Rango que se está viendo, por ejemplo "11–20 de 60"
-  const desde = (paginaActual - 1) * EQUIPOS_POR_PAGINA + 1
+  const desde = (pagina - 1) * EQUIPOS_POR_PAGINA + 1
   const hasta = desde + equiposDeLaPagina.length - 1
 
   // Evento de la paginación: cambia de página y sube al inicio de la lista
@@ -89,6 +106,63 @@ function Equipos() {
     setPaginaActual(1)
   }
 
+  // ---------------------------------------------------------
+  // CRUD del inventario
+  // ---------------------------------------------------------
+  // useCallback: el Modal usa onCerrar dentro de un useEffect
+  const cerrarModal = useCallback(() => setModal(null), [])
+
+  // Guardar del formulario "Agregar equipo". Si agregarEquipo lanza un
+  // Error, lo atrapa el formulario y lo muestra (no se cierra la ventana).
+  const manejarAgregar = (datos) => {
+    const nuevo = agregarEquipo(datos)
+    setModal(null)
+    notificar({
+      tipo: 'exito',
+      titulo: 'Equipo agregado',
+      mensaje: `${nuevo.nombre} (${nuevo.serial}) ya está en el inventario.`,
+    })
+    // Se abre su detalle para confirmar cómo quedó
+    seleccionarEquipo(nuevo)
+  }
+
+  // "Editar" en el sidebar: se cierra el sidebar y se abre el formulario
+  const abrirEdicion = (equipo) => {
+    cerrarDetalle()
+    setModal({ tipo: 'editar', equipo })
+  }
+
+  // Al guardar o cancelar la edición se vuelve al detalle del equipo
+  const cerrarEdicion = () => {
+    const equipo = modal.equipo
+    setModal(null)
+    seleccionarEquipo(equipo)
+  }
+
+  const manejarEditar = (datos) => {
+    const editado = editarEquipo(modal.equipo.id, datos)
+    setModal(null)
+    seleccionarEquipo(editado)
+    notificar({ tipo: 'exito', titulo: 'Equipo actualizado', mensaje: `Se guardaron los cambios de ${editado.nombre}.` })
+  }
+
+  // "Eliminar" en el sidebar: confirmación antes de borrar
+  const manejarEliminar = (equipo) => {
+    const confirmado = window.confirm(
+      `¿Eliminar "${equipo.nombre}" (${equipo.serial}) del inventario?
+
+` +
+        'Sus préstamos anteriores seguirán en el historial. Esta acción no se puede deshacer.',
+    )
+    if (!confirmado) return
+    try {
+      eliminarEquipo(equipo.id)
+      notificar({ tipo: 'aviso', titulo: 'Equipo eliminado', mensaje: `${equipo.nombre} ya no está en el inventario.` })
+    } catch (error) {
+      notificar({ tipo: 'error', titulo: 'No se pudo eliminar', mensaje: error.message })
+    }
+  }
+
   // Contenido según el estado de la carga
   let contenido
   if (cargando) {
@@ -110,6 +184,12 @@ function Equipos() {
   } else {
     contenido = (
       <>
+        <div className="equipos-gestion">
+          <button type="button" className="boton boton-primario" onClick={() => setModal({ tipo: 'agregar' })}>
+            + Agregar equipo
+          </button>
+        </div>
+
         <ContadorEstados
           conteo={conteo}
           total={equipos.length}
@@ -137,7 +217,7 @@ function Equipos() {
         <ListaEquipos equipos={equiposDeLaPagina} />
 
         <Paginacion
-          paginaActual={paginaActual}
+          paginaActual={pagina}
           totalPaginas={totalPaginas}
           onCambiarPagina={cambiarPagina}
         />
@@ -158,8 +238,31 @@ function Equipos() {
           key={id}: al cambiar de equipo, las acciones empiezan de cero. */}
       {equipoSeleccionado && (
         <SidebarDetalle equipo={equipoSeleccionado} onCerrar={cerrarDetalle}>
+          <AdministrarEquipo
+            equipo={equipoSeleccionado}
+            onEditar={() => abrirEdicion(equipoSeleccionado)}
+            onEliminar={() => manejarEliminar(equipoSeleccionado)}
+          />
           <AccionesEquipo key={equipoSeleccionado.id} equipo={equipoSeleccionado} />
         </SidebarDetalle>
+      )}
+
+      {/* Ventanas del CRUD: solo existen mientras están abiertas */}
+      {modal?.tipo === 'agregar' && (
+        <Modal titulo="Agregar equipo" onCerrar={cerrarModal}>
+          <FormularioEquipo onGuardar={manejarAgregar} onCancelar={cerrarModal} />
+        </Modal>
+      )}
+
+      {modal?.tipo === 'editar' && (
+        <Modal titulo="Editar equipo" onCerrar={cerrarEdicion}>
+          <FormularioEquipo
+            equipo={modal.equipo}
+            ubicacionOriginal={ubicacionOriginalDe(modal.equipo.id)}
+            onGuardar={manejarEditar}
+            onCancelar={cerrarEdicion}
+          />
+        </Modal>
       )}
     </section>
   )

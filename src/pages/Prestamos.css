@@ -42,19 +42,6 @@
   gap: 8px;
 }
 
-/* Botón de acción destructiva (rojo) */
-.boton-peligro {
-  border-color: var(--color-prestado);
-  color: var(--color-prestado);
-  background-color: var(--color-prestado-fondo);
-}
-
-/* :not(:disabled) iguala la especificidad del hover del botón secundario */
-.boton-peligro:hover:not(:disabled) {
-  border-color: var(--color-prestado);
-  box-shadow: 0 0 22px -6px var(--color-prestado);
-}
-
 .prestamos-botones .boton:disabled {
   opacity: 0.5;
   cursor: not-allowed;
