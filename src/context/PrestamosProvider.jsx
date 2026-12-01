@@ -15,6 +15,8 @@ import {
 } from '../utils/prestamos'
 import { validarEquipo, prepararEquipo, siguienteId } from '../utils/inventario'
 import { validarColaborador, prepararColaborador, contarPrestamosActivos } from '../utils/colaboradores'
+import { validarTecnico, prepararTecnico, contarMovimientosTecnico } from '../utils/tecnicos'
+import { TECNICOS_EJEMPLO } from '../data/tecnicos'
 
 /**
  * Lee de localStorage una lista guardada (inventario o colaboradores).
@@ -44,6 +46,7 @@ function temaInicial() {
  *  - equipos, colaboradores, cargando, error -> carga inicial con fetch
  *  - inventarioGuardado                       -> CRUD de equipos (en localStorage)
  *  - colaboradoresGuardados                   -> CRUD de colaboradores (en localStorage)
+ *  - tecnicosGuardados                        -> CRUD de técnicos de TI (en localStorage)
  *  - estadosGuardados, ubicacionesGuardadas,
  *    historial                                -> préstamos (en localStorage)
  *  - equipoSeleccionado                       -> equipo que se muestra en el sidebar
@@ -70,6 +73,8 @@ function PrestamosProvider({ children }) {
   const [inventarioGuardado, setInventarioGuardado] = useState(() => leerLista(CLAVES.inventario))
   // Lo mismo con los colaboradores: null = usar los 11 de ejemplo del JSON
   const [colaboradoresGuardados, setColaboradoresGuardados] = useState(() => leerLista(CLAVES.colaboradores))
+  // Y con los técnicos de TI: null = usar los 3 de ejemplo (data/tecnicos.js)
+  const [tecnicosGuardados, setTecnicosGuardados] = useState(() => leerLista(CLAVES.tecnicos))
 
   // Se guarda solo el id: el equipo se busca en la lista actualizada,
   // así el sidebar muestra al instante el estado nuevo tras un préstamo
@@ -159,6 +164,11 @@ function PrestamosProvider({ children }) {
     else guardarLocal(CLAVES.colaboradores, colaboradoresGuardados)
   }, [colaboradoresGuardados])
 
+  useEffect(() => {
+    if (tecnicosGuardados === null) borrarLocal(CLAVES.tecnicos)
+    else guardarLocal(CLAVES.tecnicos, tecnicosGuardados)
+  }, [tecnicosGuardados])
+
   // ---------------------------------------------------------
   // Efecto del tema: cada vez que cambia "tema" se actualiza el
   // atributo data-theme de <html> (el CSS cambia los colores)
@@ -176,6 +186,7 @@ function PrestamosProvider({ children }) {
   // Inventario de trabajo: el propio de la empresa o, si no hay, el del JSON
   const equiposBase = inventarioGuardado ?? equiposJson
   const colaboradores = colaboradoresGuardados ?? colaboradoresJson
+  const tecnicos = tecnicosGuardados ?? TECNICOS_EJEMPLO
   const equipos =aplicarEstadosGuardados(equiposBase, estadosGuardados, ubicacionesGuardadas)
   const equiposFiltrados = filtrarEquipos(equipos, filtros)
   // El conteo usa el inventario TOTAL, no la lista filtrada
@@ -465,6 +476,57 @@ function PrestamosProvider({ children }) {
     return colaborador
   }
 
+  // ---------------------------------------------------------
+  // Acciones: CRUD de técnicos de TI (mismo patrón que los colaboradores).
+  // Un técnico con movimientos en el historial no se puede eliminar.
+  // ---------------------------------------------------------
+
+  const guardarTecnicos = (nuevaLista) => {
+    guardarListaOFallar(CLAVES.tecnicos, nuevaLista)
+    setTecnicosGuardados(nuevaLista)
+  }
+
+  // Ids de técnicos que aparecen en el historial (para no reutilizarlos)
+  const idsTecnicosEnHistorial = () =>
+    historial.flatMap((prestamo) => [prestamo.prestadoPorId, prestamo.recibidoPorId]).filter((id) => id != null)
+
+  /** Agrega un técnico. @returns {object} el técnico creado */
+  const agregarTecnico = (nombre) => {
+    const errorNombre = validarTecnico(nombre, tecnicos)
+    if (errorNombre) throw new Error(errorNombre)
+    const nuevo = { id: siguienteId(tecnicos, idsTecnicosEnHistorial()), ...prepararTecnico(nombre) }
+    guardarTecnicos([...tecnicos, nuevo])
+    return nuevo
+  }
+
+  /**
+   * Cambia el nombre de un técnico. Los préstamos ya registrados guardan
+   * una copia del nombre del momento, así que no cambian.
+   * @returns {object} el técnico editado
+   */
+  const editarTecnico = (tecnicoId, nombre) => {
+    if (!tecnicos.some((t) => t.id === tecnicoId)) throw new Error('El técnico ya no existe.')
+    const errorNombre = validarTecnico(nombre, tecnicos, tecnicoId)
+    if (errorNombre) throw new Error(errorNombre)
+    const editado = { id: tecnicoId, ...prepararTecnico(nombre) }
+    guardarTecnicos(tecnicos.map((t) => (t.id === tecnicoId ? editado : t)))
+    return editado
+  }
+
+  /**
+   * Elimina un técnico. Si ya registró préstamos o recibió devoluciones
+   * NO se puede: el historial debe seguir diciendo quién atendió cada uno.
+   * @returns {object} el técnico eliminado
+   */
+  const eliminarTecnico = (tecnicoId) => {
+    const tecnico = tecnicos.find((t) => t.id === tecnicoId)
+    if (!tecnico) throw new Error('El técnico ya no existe.')
+    if (contarMovimientosTecnico(historial, tecnicoId) > 0)
+      throw new Error(`${tecnico.nombreCompleto} tiene movimientos registrados en el historial y no se puede eliminar.`)
+    guardarTecnicos(tecnicos.filter((t) => t.id !== tecnicoId))
+    return tecnico
+  }
+
   /**
    * Borra lo guardado en localStorage y vuelve a los datos de ejemplo:
    * los 60 equipos y los 11 colaboradores del JSON (sin los agregados,
@@ -491,6 +553,7 @@ function PrestamosProvider({ children }) {
   const valor = {
     equipos,
     colaboradores,
+    tecnicos,
     historial,
     cargando,
     error,
@@ -515,6 +578,9 @@ function PrestamosProvider({ children }) {
     agregarColaborador,
     editarColaborador,
     eliminarColaborador,
+    agregarTecnico,
+    editarTecnico,
+    eliminarTecnico,
     obtenerPrestamoActivo,
     ubicacionOriginalDe,
   }
