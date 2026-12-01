@@ -1,0 +1,136 @@
+.campo-foto {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.campo-foto legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 0.925rem;
+}
+
+/* Zona de arrastrar y soltar: borde punteado */
+.campo-foto-zona {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border: 2px dashed var(--color-borde);
+  border-radius: var(--radio);
+  background-color: var(--color-campo);
+  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+
+/* Mientras se arrastra una imagen encima */
+.campo-foto-zona.arrastrando {
+  border-color: var(--color-cian);
+  background-color: var(--color-primario-suave);
+  box-shadow: 0 0 22px -8px var(--brillo-cian);
+}
+
+.campo-foto-zona.con-error {
+  border-color: var(--color-error);
+}
+
+.campo-foto-previa {
+  flex-shrink: 0;
+  width: 160px;
+  height: auto;
+  aspect-ratio: 400 / 260;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--color-borde);
+  background-color: var(--color-superficie-solida);
+}
+
+.campo-foto-controles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.campo-foto-estado,
+.campo-foto-ayuda {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-texto-suave);
+}
+
+.campo-foto-estado {
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.campo-foto-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* El input está oculto: el foco del teclado se marca en el label */
+.campo-foto-subir:focus-within {
+  outline: 2px solid var(--color-cian);
+  outline-offset: 2px;
+}
+
+.campo-foto-subir.deshabilitado {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+/* "Pegar enlace de imagen": opción secundaria, pequeña, como enlace */
+.campo-foto-mostrar-enlace {
+  align-self: flex-start;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  color: var(--color-primario);
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.campo-foto-mostrar-enlace:hover {
+  color: var(--color-primario-hover);
+}
+
+.campo-foto-enlace {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.campo-foto-enlace label {
+  font-size: 0.85rem;
+  color: var(--color-texto-suave);
+}
+
+.campo-foto-enlace .campo-control {
+  padding: 8px 10px;
+  font-size: 0.9rem;
+}
+
+/* Celular: la vista previa arriba y los controles debajo */
+@media (max-width: 600px) {
+  .campo-foto-zona {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .campo-foto-previa {
+    width: 100%;
+  }
+
+  .campo-foto-botones .boton {
+    flex: 1 1 auto;
+  }
+}

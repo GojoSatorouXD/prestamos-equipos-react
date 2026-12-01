@@ -40,21 +40,6 @@
   font-size: 0.85rem;
 }
 
-.form-gestion-vista-previa {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.form-gestion-vista-previa img {
-  width: 120px;
-  height: 78px;
-  object-fit: cover;
-  border-radius: 10px;
-  border: 1px solid var(--color-borde);
-  background-color: var(--color-campo);
-}
-
 .form-gestion-error {
   margin: 0;
   padding: 10px 12px;

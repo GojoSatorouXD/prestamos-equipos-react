@@ -2,7 +2,8 @@ import { useState } from 'react'
 import CampoFormulario from '../comunes/CampoFormulario'
 import BadgeEstado from '../comunes/BadgeEstado'
 import { usePrestamos } from '../../context/PrestamosContext'
-import { CATEGORIAS, imagenRespaldo, usarImagenRespaldo } from '../../utils/equipos'
+import CampoFoto from './CampoFoto'
+import { CATEGORIAS } from '../../utils/equipos'
 import {
   EQUIPO_VACIO,
   ESTADOS_INICIALES,
@@ -81,12 +82,13 @@ function FormularioEquipo({ equipo = null, ubicacionOriginal, onGuardar, onCance
     }
   }
 
-  // Vista previa: la imagen escrita o, si está vacía, la ilustración de la categoría
-  const vistaPrevia = valores.imagen.trim() || (valores.categoria ? imagenRespaldo(valores.categoria) : '')
+  // CampoFoto entrega directamente la nueva imagen (foto comprimida, enlace o '').
+  // Se reutiliza manejarCambio simulando un evento con name="imagen".
+  const cambiarImagen = (imagen) => manejarCambio({ target: { name: 'imagen', value: imagen } })
 
   return (
     <form className="form-gestion" onSubmit={manejarEnvio} noValidate>
-      <p className="form-gestion-nota">Todos los campos con * son obligatorios. La imagen es opcional.</p>
+      <p className="form-gestion-nota">Todos los campos con * son obligatorios. La foto es opcional.</p>
 
       <div className="form-gestion-grilla">
         <div className="form-gestion-completo">
@@ -194,32 +196,14 @@ function FormularioEquipo({ equipo = null, ubicacionOriginal, onGuardar, onCance
         </div>
 
         <div className="form-gestion-completo">
-          <CampoFormulario
-            etiqueta="Imagen (opcional)"
-            name="imagen"
-            type="url"
-            value={valores.imagen}
-            onChange={manejarCambio}
+          {/* Foto: subir, arrastrar y soltar, o pegar un enlace (CampoFoto.jsx) */}
+          <CampoFoto
+            valor={valores.imagen}
+            categoria={valores.categoria}
+            onCambiar={cambiarImagen}
             error={errores.imagen}
-            placeholder="https://… o /img/equipos/foto.jpg"
-            ayuda="Si la dejas vacía se usa la ilustración de la categoría."
           />
         </div>
-
-        {vistaPrevia && (
-          <div className="form-gestion-completo form-gestion-vista-previa">
-            {/* key: al cambiar la ruta, la <img> se crea de nuevo (por si antes falló) */}
-            <img
-              key={vistaPrevia}
-              src={vistaPrevia}
-              alt="Vista previa de la imagen del equipo"
-              width="120"
-              height="78"
-              onError={(evento) => usarImagenRespaldo(evento, valores.categoria)}
-            />
-            <span className="form-gestion-nota">Vista previa de la imagen</span>
-          </div>
-        )}
       </div>
 
       {errorGeneral && (

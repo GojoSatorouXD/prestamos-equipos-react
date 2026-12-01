@@ -37,14 +37,39 @@ export function leerLocal(clave, valorPorDefecto) {
   }
 }
 
+// Resultados posibles de guardarLocal()
+export const GUARDADO = {
+  ok: 'ok',
+  sinEspacio: 'sin-espacio', // localStorage lleno (unos 5 MB por sitio)
+  error: 'error', // sin permiso (por ejemplo, almacenamiento bloqueado)
+}
+
+// Mensaje para el usuario cuando el navegador ya no tiene espacio
+export const MENSAJE_SIN_ESPACIO =
+  'El almacenamiento del navegador está lleno (unos 5 MB) y no se pudo guardar. ' +
+  'Para liberar espacio, quita las fotos subidas de algunos equipos o usa enlaces de imagen.'
+
+/**
+ * Indica si un error de localStorage es "no hay espacio".
+ * Cada navegador lo llama distinto: QuotaExceededError (Chrome, Edge, Safari)
+ * o NS_ERROR_DOM_QUOTA_REACHED (Firefox antiguo); el código 22 es el clásico.
+ */
+function esErrorSinEspacio(error) {
+  return error?.name === 'QuotaExceededError' || error?.name === 'NS_ERROR_DOM_QUOTA_REACHED' || error?.code === 22
+}
+
 /**
  * Guarda un dato (objeto, arreglo o texto) convertido a JSON.
+ * Nunca lanza errores: devuelve si se pudo guardar.
+ * @returns {'ok' | 'sin-espacio' | 'error'} uno de los valores de GUARDADO
  */
 export function guardarLocal(clave, valor) {
   try {
     localStorage.setItem(clave, JSON.stringify(valor))
-  } catch {
+    return GUARDADO.ok
+  } catch (error) {
     // Sin espacio o sin permiso: no se guarda, pero la app sigue funcionando
+    return esErrorSinEspacio(error) ? GUARDADO.sinEspacio : GUARDADO.error
   }
 }
 

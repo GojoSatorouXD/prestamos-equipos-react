@@ -28,8 +28,9 @@ export const ESTADOS_INICIALES = ['Disponible', 'En mantenimiento']
 // Ejemplo del formato de PrestaTech: TI-PT-0012
 const REGEX_SERIAL = /^[A-Z0-9][A-Z0-9-]{2,19}$/
 
-// Imagen: una dirección web (http/https) o una ruta del sitio (/img/…)
-const REGEX_IMAGEN = /^(https?:\/\/|\/)\S+$/
+// Imagen: una foto subida y comprimida (data:image/…), una dirección web
+// (http/https) o una ruta del sitio (/img/…)
+const REGEX_IMAGEN = /^(data:image\/|https?:\/\/|\/)\S+$/
 
 // Equipo vacío: valores iniciales del formulario "Agregar equipo"
 export const EQUIPO_VACIO = {
@@ -119,7 +120,7 @@ export function validarEquipo(datos, equipos, { idActual = null, validarEstado =
   // La imagen es OPCIONAL: solo se valida si se escribió algo
   const imagen = String(datos.imagen ?? '').trim()
   if (imagen !== '' && !REGEX_IMAGEN.test(imagen))
-    errores.imagen = 'Escribe una dirección que empiece por https:// o una ruta como /img/equipos/foto.jpg.'
+    errores.imagen = 'El enlace de la imagen debe empezar por https:// (o ser una ruta como /img/equipos/foto.jpg).'
 
   return errores
 }

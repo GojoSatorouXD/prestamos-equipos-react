@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { PrestamosContext } from './PrestamosContext'
 import { obtenerEquipos, obtenerColaboradores } from '../services/equiposService'
 import { filtrarEquipos, contarPorEstado, FILTROS_INICIALES } from '../utils/equipos'
-import { CLAVES, leerLocal, guardarLocal, borrarLocal } from '../utils/almacenamiento'
+import { CLAVES, GUARDADO, MENSAJE_SIN_ESPACIO, leerLocal, guardarLocal, borrarLocal } from '../utils/almacenamiento'
+import { useNotificaciones } from './NotificacionesContext'
 import {
   aplicarEstadosGuardados,
   buscarPrestamoActivo,
@@ -115,20 +116,39 @@ function PrestamosProvider({ children }) {
   // ---------------------------------------------------------
   // Persistencia: cada vez que cambian los estados o el historial,
   // se guardan en localStorage.
+  // Si el navegador se quedó sin espacio (por las fotos de los equipos),
+  // se avisa con un toast en lugar de fallar en silencio.
   // ---------------------------------------------------------
-  useEffect(() => {
-    guardarLocal(CLAVES.estados, estadosGuardados)
-  }, [estadosGuardados])
+  const { notificar } = useNotificaciones()
+  // useCallback: la función no cambia entre renders (se usa en los efectos)
+  const avisarSiNoHayEspacio = useCallback(
+    (resultado) => {
+      if (resultado === GUARDADO.sinEspacio) {
+        notificar({
+          tipo: 'error',
+          titulo: 'Almacenamiento lleno',
+          mensaje: `${MENSAJE_SIN_ESPACIO} El último cambio se perderá al recargar la página.`,
+        })
+      }
+    },
+    [notificar],
+  )
 
   useEffect(() => {
-    guardarLocal(CLAVES.ubicaciones, ubicacionesGuardadas)
-  }, [ubicacionesGuardadas])
+    avisarSiNoHayEspacio(guardarLocal(CLAVES.estados, estadosGuardados))
+  }, [estadosGuardados, avisarSiNoHayEspacio])
 
   useEffect(() => {
-    guardarLocal(CLAVES.historial, historial)
-  }, [historial])
+    avisarSiNoHayEspacio(guardarLocal(CLAVES.ubicaciones, ubicacionesGuardadas))
+  }, [ubicacionesGuardadas, avisarSiNoHayEspacio])
 
-  // El inventario propio solo se guarda si existe (null = usar el JSON)
+  useEffect(() => {
+    avisarSiNoHayEspacio(guardarLocal(CLAVES.historial, historial))
+  }, [historial, avisarSiNoHayEspacio])
+
+  // El inventario propio solo se guarda si existe (null = usar el JSON).
+  // Las acciones del CRUD ya lo guardaron antes con guardarListaOFallar();
+  // este efecto se encarga sobre todo de borrarlo al restablecer.
   useEffect(() => {
     if (inventarioGuardado === null) borrarLocal(CLAVES.inventario)
     else guardarLocal(CLAVES.inventario, inventarioGuardado)
@@ -300,6 +320,26 @@ function PrestamosProvider({ children }) {
     if (primerError) throw new Error(primerError)
   }
 
+  /**
+   * Guarda una lista (inventario o colaboradores) en localStorage ANTES de
+   * cambiar el estado. Si no hay espacio lanza un Error con un mensaje
+   * claro: el formulario lo muestra y no se pierde nada de lo que había.
+   * Así una foto que no cabe nunca "aparece" para luego desaparecer al recargar.
+   */
+  const guardarListaOFallar = (clave, lista) => {
+    if (guardarLocal(clave, lista) === GUARDADO.sinEspacio) throw new Error(MENSAJE_SIN_ESPACIO)
+  }
+
+  const guardarInventario = (nuevoInventario) => {
+    guardarListaOFallar(CLAVES.inventario, nuevoInventario)
+    setInventarioGuardado(nuevoInventario)
+  }
+
+  const guardarColaboradores = (nuevaLista) => {
+    guardarListaOFallar(CLAVES.colaboradores, nuevaLista)
+    setColaboradoresGuardados(nuevaLista)
+  }
+
   // Ids de equipos que aparecen en el historial (para no reutilizarlos)
   const idsEquiposEnHistorial = () => historial.map((prestamo) => prestamo.equipoId)
 
@@ -311,7 +351,7 @@ function PrestamosProvider({ children }) {
   const agregarEquipo = (datos) => {
     lanzarSiHayErrores(validarEquipo(datos, equiposBase))
     const nuevo = { id: siguienteId(equiposBase, idsEquiposEnHistorial()), ...prepararEquipo(datos) }
-    setInventarioGuardado([...equiposBase, nuevo])
+    guardarInventario([...equiposBase, nuevo])
     return nuevo
   }
 
@@ -329,7 +369,7 @@ function PrestamosProvider({ children }) {
       lanzarSiHayErrores(validarEquipo(datos, nuevoInventario))
       nuevoInventario.push({ id: siguienteId(nuevoInventario, idsEquiposEnHistorial()), ...prepararEquipo(datos) })
     })
-    setInventarioGuardado(nuevoInventario)
+    guardarInventario(nuevoInventario)
     return listaDatos.length
   }
 
@@ -345,7 +385,7 @@ function PrestamosProvider({ children }) {
     lanzarSiHayErrores(validarEquipo(datos, equiposBase, { idActual: equipoId, validarEstado: false }))
 
     const editado = { id: equipoId, ...prepararEquipo({ ...datos, estado: anterior.estado }) }
-    setInventarioGuardado(equiposBase.map((equipo) => (equipo.id === equipoId ? editado : equipo)))
+    guardarInventario(equiposBase.map((equipo) => (equipo.id === equipoId ? editado : equipo)))
 
     // Si el equipo está fuera de su sitio (prestado o en reparación) se
     // actualiza la ubicación a la que volverá; la actual no cambia.
@@ -370,7 +410,7 @@ function PrestamosProvider({ children }) {
     if (equipo.estado === 'Prestado' || buscarPrestamoActivo(historial, equipoId))
       throw new Error('No se puede eliminar un equipo prestado. Registra primero su devolución.')
 
-    setInventarioGuardado(equiposBase.filter((e) => e.id !== equipoId))
+    guardarInventario(equiposBase.filter((e) => e.id !== equipoId))
     // Se borra también lo guardado de ese equipo (estado y ubicación)
     const sinEsteEquipo = (anteriores) => {
       const copia = { ...anteriores }
@@ -394,7 +434,7 @@ function PrestamosProvider({ children }) {
   const agregarColaborador = (datos) => {
     lanzarSiHayErrores(validarColaborador(datos, colaboradores))
     const nuevo = { id: siguienteId(colaboradores, idsColaboradoresEnHistorial()), ...prepararColaborador(datos) }
-    setColaboradoresGuardados([...colaboradores, nuevo])
+    guardarColaboradores([...colaboradores, nuevo])
     return nuevo
   }
 
@@ -407,7 +447,7 @@ function PrestamosProvider({ children }) {
     if (!colaboradores.some((c) => c.id === colaboradorId)) throw new Error('El colaborador ya no existe.')
     lanzarSiHayErrores(validarColaborador(datos, colaboradores, colaboradorId))
     const editado = { id: colaboradorId, ...prepararColaborador(datos) }
-    setColaboradoresGuardados(colaboradores.map((c) => (c.id === colaboradorId ? editado : c)))
+    guardarColaboradores(colaboradores.map((c) => (c.id === colaboradorId ? editado : c)))
     return editado
   }
 
@@ -421,7 +461,7 @@ function PrestamosProvider({ children }) {
     if (!colaborador) throw new Error('El colaborador ya no existe.')
     if (contarPrestamosActivos(historial, colaboradorId) > 0)
       throw new Error(`${colaborador.nombreCompleto} tiene préstamos activos. Registra primero la devolución de sus equipos.`)
-    setColaboradoresGuardados(colaboradores.filter((c) => c.id !== colaboradorId))
+    guardarColaboradores(colaboradores.filter((c) => c.id !== colaboradorId))
     return colaborador
   }
 

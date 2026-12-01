@@ -77,6 +77,7 @@ Requerimientos de cada vista según `docs/requisitos.pdf` (secciones 4 y 5), tod
 **Extra – gestión del inventario** (no lo pide el PDF):
 
 - [x] Botón "+ Agregar equipo" con formulario validado de los 8 atributos (serial único; todos obligatorios excepto la imagen, que usa la ilustración de la categoría si se deja vacía)
+- [x] Foto del equipo: botón "Subir foto" (cámara o galería en el celular) y zona de arrastrar y soltar; la foto se reduce a 600 px de ancho y se comprime a JPEG en el navegador; "Quitar foto" y "Pegar enlace de imagen" como opción secundaria
 - [x] Botones "Editar" y "Eliminar" en el sidebar, con confirmación antes de eliminar; un equipo Prestado no se puede eliminar
 - [x] "Importar inventario" desde Excel (.xlsx/.xls) o CSV y "Descargar plantilla"; los equipos se agregan al inventario existente y los seriales repetidos se rechazan
 - [x] Vista previa de la importación: cuántas filas son válidas y qué errores tiene cada fila rechazada, antes de confirmar
@@ -141,7 +142,8 @@ Esta vista **no la pide el PDF**: es un extra del proyecto, que se agregó despu
 - **Exportar a Excel** (.xlsx) con las mismas columnas de la tabla.
 - **Restablecer datos de ejemplo**, con confirmación previa. Vuelve a los 60 equipos y 11 colaboradores de ejemplo y deja el historial vacío. No existe un botón para vaciar todo el inventario de una vez.
 - **Gestión del inventario (CRUD de equipos):**
-  - **+ Agregar equipo:** formulario con los 8 atributos. Todos son obligatorios excepto la imagen; si se deja vacía, se usa la ilustración SVG de la categoría. El serial debe ser único (se compara sin importar mayúsculas). El estado inicial puede ser Disponible o En mantenimiento: "Prestado" solo se registra con un préstamo.
+  - **+ Agregar equipo:** formulario con los 8 atributos. Todos son obligatorios excepto la imagen; si no hay foto, se usa la ilustración SVG de la categoría. El serial debe ser único (se compara sin importar mayúsculas). El estado inicial puede ser Disponible o En mantenimiento: "Prestado" solo se registra con un préstamo.
+  - **Foto del equipo:** botón **"Subir foto"** (en el celular deja usar la cámara o la galería) y una zona para **arrastrar y soltar** la imagen. Se acepta solo una imagen de máximo 10 MB. En el navegador se reduce a **600 px de ancho** con `<canvas>` y se comprime a **JPEG (calidad 0,75)**: una foto de varios MB queda en unos 40–90 KB y se guarda como *data URL* junto al equipo en `localStorage`. Hay vista previa, botón **"Quitar foto"** y, como opción secundaria, **"Pegar enlace de imagen"**. Si el almacenamiento del navegador (unos 5 MB) se llena, se muestra un mensaje claro y no se guarda nada a medias.
   - **Editar** (desde el sidebar): cambia nombre, serial, categoría, marca, especificaciones, ubicación de bodega e imagen. El estado no se edita a mano: cambia con préstamo, devolución o reparación.
   - **Eliminar** (desde el sidebar): pide confirmación. Un equipo **Prestado** no se puede eliminar. Sus préstamos anteriores se quedan en el historial.
 - **Importar inventario desde Excel o CSV** (SheetJS):
@@ -256,6 +258,7 @@ prestamos-equipos-react/
 │   │   ├── historial.js          # columnas del historial (tabla y Excel) y datos del dashboard
 │   │   ├── exportarExcel.js      # generar el .xlsx con SheetJS
 │   │   ├── inventario.js         # validar y preparar equipos (CRUD), serial único, siguiente id
+│   │   ├── imagenes.js           # validar y comprimir fotos con canvas (600 px, JPEG)
 │   │   ├── importarInventario.js # plantilla, leer Excel/CSV y validar filas (SheetJS)
 │   │   ├── colaboradores.js      # validar colaboradores, contar préstamos activos
 │   │   ├── validaciones.js       # validaciones del formulario de contacto (regex)
@@ -267,7 +270,7 @@ prestamos-equipos-react/
 │   │   ├── layout/               # Layout, Header, Navbar, Footer, BotonTema
 │   │   ├── animaciones/          # Revelar (entrada al hacer scroll), NumeroAnimado (contador)
 │   │   ├── comunes/              # TituloPagina, Cargando, BadgeEstado, CampoFormulario, RedesSociales, Notificaciones, Modal
-│   │   ├── inventario/           # FormularioEquipo, AdministrarEquipo (Editar/Eliminar), ImportarInventario
+│   │   ├── inventario/           # FormularioEquipo, CampoFoto, AdministrarEquipo (Editar/Eliminar), ImportarInventario
 │   │   ├── colaboradores/        # GestionColaboradores, FormularioColaborador
 │   │   ├── equipos/              # TarjetaEquipo, ListaEquipos, ListaSkeleton, Paginacion, Filtros, ContadorEstados, SidebarDetalle
 │   │   ├── prestamos/            # AccionesEquipo, FormularioPrestamo, FormularioDevolucion, RelojActual, TablaHistorial, GraficaBarras
@@ -328,6 +331,8 @@ Cualquier componente las usa con `usePrestamos()`.
 - **Validación en dos lugares:** el formulario valida con `validarEquipo()` / `validarColaborador()` para mostrar el error debajo de cada campo, y el contexto vuelve a validar antes de guardar; si algo no es válido lanza un `Error` que el formulario muestra.
 - **Reglas:** el serial es único; el id nuevo es el mayor id usado + 1 (también entre los del historial, para no mezclar préstamos de un equipo eliminado); no se elimina un equipo Prestado ni un colaborador con préstamos activos; al editar, la ubicación es la de bodega (si el equipo está prestado se actualiza la ubicación a la que volverá).
 - **Restablecer** pone los dos estados otra vez en `null` y borra sus claves de `localStorage`.
+
+- **Fotos:** `CampoFoto` valida el archivo (`validarArchivoImagen()`: tipo `image/*` y máximo 10 MB) y lo comprime con `comprimirImagen()` (canvas a 600 px de ancho y `toDataURL('image/jpeg', 0.75)`). Antes de cambiar el estado, el contexto intenta guardar en `localStorage`; si el navegador responde `QuotaExceededError` (lleno), lanza un error con un mensaje claro que el formulario muestra y no se cambia nada.
 
 ### 5. Importar inventario (Excel / CSV)
 1. "Importar inventario" abre una ventana con un `<input type="file">`.
