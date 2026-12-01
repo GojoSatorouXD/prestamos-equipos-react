@@ -141,6 +141,7 @@ Requisitos completos en `docs/requisitos.pdf`. Ante cualquier duda, ese PDF mand
 19. ✅ Fotos reales de los equipos (Wikimedia Commons) + créditos en el README
 20. ✅ Inicio: saludo directo arriba de todo
 21. ✅ Ubicación dinámica (préstamo, devolución, mantenimiento, reparación) en sidebar, tabla y Excel
+22. ✅ Rama `gestion-inventario`: CRUD de equipos (agregar / editar / eliminar), importar inventario desde Excel/CSV con vista previa y plantilla, CRUD de colaboradores en Préstamos. Los JSON no se modifican: el inventario y los colaboradores propios se guardan en localStorage (`prestatech:inventario`, `prestatech:colaboradores`) y "Restablecer" los deshace. Sin botón para vaciar todo el inventario
 
 ## Entregables
 - [x] Repositorio en GitHub con README (módulos, funcionamiento, cómo correrlo, trabajo futuro: login y backend)

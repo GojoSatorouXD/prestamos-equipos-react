@@ -38,11 +38,11 @@ El sitio también funciona como portafolio del autor (vistas de Inicio, Stack y 
 | Ruta | Vista | Contenido |
 |---|---|---|
 | `/` | **Presentación y biografía** | Saludo directo arriba de todo ("Hola, soy Juan David 👋", técnico de soporte TI y desarrollador). Banner con título, foto, descripción del perfil, botones "Ver equipos" y "Contacto", biografía (3 elementos) y redes (GitHub y correo). |
-| `/equipos` | **Inventario de equipos** (proyectos) | 60 equipos en tarjetas con paginación de 10, buscador + filtros por categoría y estado, contador por estado y sidebar "Ver detalle" con los 8 atributos y las acciones de préstamo. |
+| `/equipos` | **Inventario de equipos** (proyectos) | 60 equipos de ejemplo en tarjetas con paginación de 10, buscador + filtros por categoría y estado, contador por estado y sidebar "Ver detalle" con los 8 atributos y las acciones de préstamo. Gestión del inventario: agregar, editar y eliminar equipos e importarlos desde Excel/CSV. |
 | `/stack` | **Stack tecnológico y estudios** | Stack implementado en este proyecto, stack del autor (Desarrollo y Soporte TI), herramientas de IA, timeline de experiencia y estudios. |
 | `/contacto` | **Contacto / nuevo proyecto** | Formulario validado (nombre, apellidos, correo, teléfono, descripción), envío con EmailJS, mensaje de agradecimiento y 5 testimonios de ejemplo. |
 | `/propuesta` | **Propuesta de valor** | Antes (hoja de papel) vs. después (PrestaTech), beneficios para la empresa y lo que aporta el autor. |
-| `/prestamos` | **Préstamos** (vista extra) | Historial de préstamos y devoluciones, exportar a Excel y restablecer datos de ejemplo. |
+| `/prestamos` | **Préstamos** (vista extra) | Historial de préstamos y devoluciones, exportar a Excel, restablecer datos de ejemplo y gestión de colaboradores (agregar, editar, eliminar). |
 
 Todas comparten el **Header** (nombre, navbar y botón de tema) y el **Footer** con información de resumen.
 
@@ -74,6 +74,13 @@ Requerimientos de cada vista según `docs/requisitos.pdf` (secciones 4 y 5), tod
 - [x] Uno de los filtros es un selector (categoría); el segundo es de libre elección (buscador de texto, además del selector de estado)
 - [x] Botones "Filtrar" y "Limpiar filtros"
 
+**Extra – gestión del inventario** (no lo pide el PDF):
+
+- [x] Botón "+ Agregar equipo" con formulario validado de los 8 atributos (serial único; todos obligatorios excepto la imagen, que usa la ilustración de la categoría si se deja vacía)
+- [x] Botones "Editar" y "Eliminar" en el sidebar, con confirmación antes de eliminar; un equipo Prestado no se puede eliminar
+- [x] "Importar inventario" desde Excel (.xlsx/.xls) o CSV y "Descargar plantilla"; los equipos se agregan al inventario existente y los seriales repetidos se rechazan
+- [x] Vista previa de la importación: cuántas filas son válidas y qué errores tiene cada fila rechazada, antes de confirmar
+
 ### Préstamos (`/prestamos`) – vista adicional
 
 Esta vista **no la pide el PDF**: es un extra del proyecto, que se agregó después de cumplir todo lo obligatorio.
@@ -83,7 +90,8 @@ Esta vista **no la pide el PDF**: es un extra del proyecto, que se agregó despu
 - [x] Tabla con el historial de préstamos (equipo, colaborador, fechas, condiciones, duración, ubicaciones y estado)
 - [x] Mini dashboard: préstamos por categoría y equipos más prestados
 - [x] Botón "Exportar a Excel" (.xlsx con las mismas columnas de la tabla)
-- [x] Botón "Restablecer datos de ejemplo" con confirmación antes de borrar
+- [x] Botón "Restablecer datos de ejemplo" con confirmación antes de borrar (también deshace los equipos y colaboradores agregados, editados o eliminados)
+- [x] Sección "Colaboradores": agregar, editar y eliminar colaboradores; uno con préstamos activos no se puede eliminar
 
 ### Stack tecnológico y estudios (`/stack`)
 
@@ -131,7 +139,17 @@ Esta vista **no la pide el PDF**: es un extra del proyecto, que se agregó despu
 - **Historial** con 16 columnas: serial, equipo, categoría, colaborador, cargo, área, fecha y hora de préstamo, fecha y hora de devolución, condición de entrega, condición de devolución, ¿mismas condiciones?, duración calculada, ubicación original, ubicación durante el préstamo, ubicación tras la devolución y estado (Activo / Devuelto).
 - **Mini dashboard** en Préstamos: gráficas de barras de préstamos por categoría y de los 5 equipos más prestados.
 - **Exportar a Excel** (.xlsx) con las mismas columnas de la tabla.
-- **Restablecer datos de ejemplo**, con confirmación previa.
+- **Restablecer datos de ejemplo**, con confirmación previa. Vuelve a los 60 equipos y 11 colaboradores de ejemplo y deja el historial vacío. No existe un botón para vaciar todo el inventario de una vez.
+- **Gestión del inventario (CRUD de equipos):**
+  - **+ Agregar equipo:** formulario con los 8 atributos. Todos son obligatorios excepto la imagen; si se deja vacía, se usa la ilustración SVG de la categoría. El serial debe ser único (se compara sin importar mayúsculas). El estado inicial puede ser Disponible o En mantenimiento: "Prestado" solo se registra con un préstamo.
+  - **Editar** (desde el sidebar): cambia nombre, serial, categoría, marca, especificaciones, ubicación de bodega e imagen. El estado no se edita a mano: cambia con préstamo, devolución o reparación.
+  - **Eliminar** (desde el sidebar): pide confirmación. Un equipo **Prestado** no se puede eliminar. Sus préstamos anteriores se quedan en el historial.
+- **Importar inventario desde Excel o CSV** (SheetJS):
+  - **Descargar plantilla:** un .xlsx con la hoja "Inventario" (encabezados) y la hoja "Instrucciones" (formato y valores permitidos de cada columna).
+  - **Importar inventario:** se elige un .xlsx, .xls o .csv (con `,` o `;`). Cada fila se valida con las mismas reglas del formulario. La categoría y el estado se aceptan sin importar mayúsculas ni tildes; el estado vacío queda Disponible.
+  - **Vista previa** antes de confirmar: cuántas filas son válidas, la lista de filas con errores (número de fila, serial y motivo) y una tabla con los equipos que se van a agregar.
+  - Los equipos se **agregan** al final del inventario, sin reemplazarlo. Los seriales que ya existen, o que se repiten dentro del archivo, se rechazan.
+- **Gestión de colaboradores** (sección "Colaboradores" en Préstamos): agregar, editar y eliminar. Nombre (solo letras), documento y correo únicos, cargo y área obligatorios. Un colaborador con **préstamos activos** no se puede eliminar. Los préstamos ya registrados conservan los datos del colaborador de ese momento.
 - **Formulario de contacto validado:**
   - Nombre y apellidos: solo letras, máximo 20 caracteres.
   - Correo: validado con regex.
@@ -150,9 +168,9 @@ Esta vista **no la pide el PDF**: es un extra del proyecto, que se agregó despu
 | **Vite** | Servidor de desarrollo y build de producción. |
 | **react-router-dom 7** | Navegación entre las vistas sin recargar la página. |
 | **Context API** | `PrestamosContext`: estado global compartido. |
-| **localStorage** | Persistencia de estados de equipos, historial y tema. |
+| **localStorage** | Persistencia de estados de equipos, historial, inventario y colaboradores propios, y tema. |
 | **EmailJS** (`@emailjs/browser`) | Envío del formulario de contacto sin servidor propio. |
-| **SheetJS** (`xlsx` 0.20.3) | Exportación del historial a Excel. Instalado desde el **CDN oficial** (`cdn.sheetjs.com`), no desde el paquete `xlsx` del registro de npm, que está desactualizado. |
+| **SheetJS** (`xlsx` 0.20.3) | Exportación del historial a Excel, importación del inventario desde Excel/CSV y plantilla. Instalado desde el **CDN oficial** (`cdn.sheetjs.com`), no desde el paquete `xlsx` del registro de npm, que está desactualizado. |
 | **Framer Motion** | Animaciones: transiciones entre vistas, scroll, contadores, toasts y barras del dashboard. |
 | **CSS propio con variables** | Estilos responsive, vidrio esmerilado (`backdrop-filter`) y temas oscuro/claro, sin frameworks. Tipografías Inter y Space Grotesk (Google Fonts). |
 | **ESLint** | Revisión de calidad del código. |
@@ -237,6 +255,9 @@ prestamos-equipos-react/
 │   │   ├── prestamos.js          # crear préstamo, validar condición, fechas, duración
 │   │   ├── historial.js          # columnas del historial (tabla y Excel) y datos del dashboard
 │   │   ├── exportarExcel.js      # generar el .xlsx con SheetJS
+│   │   ├── inventario.js         # validar y preparar equipos (CRUD), serial único, siguiente id
+│   │   ├── importarInventario.js # plantilla, leer Excel/CSV y validar filas (SheetJS)
+│   │   ├── colaboradores.js      # validar colaboradores, contar préstamos activos
 │   │   ├── validaciones.js       # validaciones del formulario de contacto (regex)
 │   │   ├── almacenamiento.js     # leer/guardar en localStorage
 │   │   └── texto.js              # plurales
@@ -245,7 +266,9 @@ prestamos-equipos-react/
 │   ├── components/
 │   │   ├── layout/               # Layout, Header, Navbar, Footer, BotonTema
 │   │   ├── animaciones/          # Revelar (entrada al hacer scroll), NumeroAnimado (contador)
-│   │   ├── comunes/              # TituloPagina, Cargando, BadgeEstado, CampoFormulario, RedesSociales, Notificaciones
+│   │   ├── comunes/              # TituloPagina, Cargando, BadgeEstado, CampoFormulario, RedesSociales, Notificaciones, Modal
+│   │   ├── inventario/           # FormularioEquipo, AdministrarEquipo (Editar/Eliminar), ImportarInventario
+│   │   ├── colaboradores/        # GestionColaboradores, FormularioColaborador
 │   │   ├── equipos/              # TarjetaEquipo, ListaEquipos, ListaSkeleton, Paginacion, Filtros, ContadorEstados, SidebarDetalle
 │   │   ├── prestamos/            # AccionesEquipo, FormularioPrestamo, FormularioDevolucion, RelojActual, TablaHistorial, GraficaBarras
 │   │   ├── inicio/               # Banner, Biografia
@@ -285,6 +308,8 @@ prestamos-equipos-react/
 - `seleccionarEquipo`, `cerrarDetalle`
 - `aplicarFiltros`, `limpiarFiltros`
 - `registrarPrestamo`, `registrarDevolucion`, `marcarReparado`, `restablecerDatos`
+- `agregarEquipo`, `agregarEquipos` (importación), `editarEquipo`, `eliminarEquipo`
+- `agregarColaborador`, `editarColaborador`, `eliminarColaborador`
 - `alternarTema`
 
 Cualquier componente las usa con `usePrestamos()`.
@@ -296,11 +321,25 @@ Cualquier componente las usa con `usePrestamos()`.
 - Unos `useEffect` guardan esos objetos y el historial en `localStorage` cada vez que cambian. Al recargar la página, se leen otra vez.
 - El equipo sigue teniendo los mismos 8 atributos: solo cambian los valores de `estado` y `ubicacion`.
 
-### 4. Filtros y paginación
+### 4. Gestión del inventario y de colaboradores (CRUD)
+- **Dónde se guarda:** el contexto tiene dos estados nuevos, `inventarioGuardado` y `colaboradoresGuardados`. Empiezan en `null`, que significa "usar los datos de ejemplo del JSON". Los archivos `equipos.json` y `colaboradores.json` **nunca se modifican**.
+- **Lista de trabajo:** `const equiposBase = inventarioGuardado ?? equiposJson` (lo mismo con los colaboradores). Todo lo demás (estados, ubicaciones, filtros, paginación, contadores, sidebar y préstamos) se calcula a partir de esa lista, así que sigue funcionando igual con los equipos nuevos.
+- **Acciones:** al agregar, editar o eliminar se guarda una lista **nueva** (`[...lista, nuevo]`, `map` o `filter`, sin modificar la anterior) con `setInventarioGuardado()`. Un `useEffect` la guarda en `localStorage` (`prestatech:inventario` y `prestatech:colaboradores`).
+- **Validación en dos lugares:** el formulario valida con `validarEquipo()` / `validarColaborador()` para mostrar el error debajo de cada campo, y el contexto vuelve a validar antes de guardar; si algo no es válido lanza un `Error` que el formulario muestra.
+- **Reglas:** el serial es único; el id nuevo es el mayor id usado + 1 (también entre los del historial, para no mezclar préstamos de un equipo eliminado); no se elimina un equipo Prestado ni un colaborador con préstamos activos; al editar, la ubicación es la de bodega (si el equipo está prestado se actualiza la ubicación a la que volverá).
+- **Restablecer** pone los dos estados otra vez en `null` y borra sus claves de `localStorage`.
+
+### 5. Importar inventario (Excel / CSV)
+1. "Importar inventario" abre una ventana con un `<input type="file">`.
+2. `leerArchivoInventario()` carga SheetJS con `import()` dinámico, lee el archivo (`arrayBuffer()` para Excel, `text()` para CSV: son Promesas) y convierte la primera hoja en filas. Los encabezados se reconocen sin importar mayúsculas ni tildes.
+3. `validarFilasImportadas()` valida cada fila con `validarEquipo()` y revisa los seriales repetidos dentro del archivo. Devuelve `{ validas, invalidas }`.
+4. La vista previa muestra el resumen, los errores por fila y la tabla de equipos válidos. Al confirmar, `agregarEquipos()` los agrega al inventario existente.
+
+### 6. Filtros y paginación
 - **Filtros:** lo que el usuario escribe vive en un estado *borrador* dentro de `Filtros`. Solo al presionar Filtrar se copia a los filtros del contexto, y `filtrarEquipos()` recalcula la lista.
 - **Paginación:** `Equipos` guarda `paginaActual` con `useState`. `paginar()` corta la lista filtrada con `slice()` para mostrar 10 equipos.
 
-### 5. Préstamo y devolución
+### 7. Préstamo y devolución
 - `registrarPrestamo()`:
   - valida los datos
   - crea un registro con `crearPrestamo()` (copia de los datos del equipo y del colaborador, y fecha `new Date()`)
@@ -312,12 +351,12 @@ Cualquier componente las usa con `usePrestamos()`.
 - `marcarReparado()`: el equipo vuelve a Disponible y a su ubicación original.
 - Cada préstamo guarda tres ubicaciones (`ubicacionOriginal`, `ubicacionPrestamo`, `ubicacionDevolucion`) que se ven en la tabla y en el Excel.
 
-### 6. Historial y Excel
+### 8. Historial y Excel
 - `utils/historial.js` define las 16 columnas **una sola vez**. Las usan tanto `TablaHistorial` como `exportarHistorialExcel()`, así la tabla y el Excel siempre coinciden.
 - SheetJS se carga con `import()` dinámico, solo cuando se presiona "Exportar a Excel".
 - El dashboard usa `contarAgrupado()` (con `reduce`) para calcular los préstamos por categoría y el ranking de equipos. Las barras son HTML + CSS; su ancho es el valor dividido entre el máximo.
 
-### 7. Animaciones y avisos
+### 9. Animaciones y avisos
 - `Layout` envuelve la vista actual en `AnimatePresence` con `key={pathname}`: al cambiar de ruta, la vista anterior sale y la nueva entra.
 - `Revelar` usa `whileInView` para animar las secciones cuando aparecen al hacer scroll.
 - `NumeroAnimado` usa `animate()` de Framer Motion dentro de un `useEffect`; la limpieza detiene la animación.
@@ -331,12 +370,12 @@ Cualquier componente las usa con `usePrestamos()`.
 | Funciones propias | `src/utils/*.js` (filtrar, paginar, validar, contar, calcular duración…) |
 | Arreglos y objetos | `public/data/*.json`, `src/data/*.js`, historial en el contexto |
 | Eventos | `onClick` (Ver detalle, paginación, tema), `onChange` y `onSubmit` (filtros y formularios), `keydown` (Esc en el sidebar), `onError` (foto) |
-| Promesas | `services/equiposService.js` (fetch, `Promise.all`), `services/correoService.js` (EmailJS), `utils/exportarExcel.js` (`import()`) |
+| Promesas | `services/equiposService.js` (fetch, `Promise.all`), `services/correoService.js` (EmailJS), `utils/exportarExcel.js` e `utils/importarInventario.js` (`import()`, `file.arrayBuffer()`, `file.text()`) |
 | Componentes y props | `src/components/**` (por ejemplo `TarjetaEquipo`, `Paginacion`, `CampoFormulario`, `TarjetaStack`) |
 | Ciclo de vida | `useEffect` con limpieza: carga inicial (`AbortController`), sidebar (listener de Esc), `RelojActual` (`setInterval`), `NumeroAnimado` (detener animación), avisos (`setTimeout`) |
 | `useState` | página actual, borrador de filtros, formularios, mensajes |
 | `useEffect` para cargar información | carga inicial en `PrestamosProvider.jsx` |
-| `useContext` | `PrestamosContext` + hook `usePrestamos()`; `NotificacionesContext` + hook `useNotificaciones()` |
+| `useContext` | `PrestamosContext` + hook `usePrestamos()` (incluye el CRUD de equipos y colaboradores); `NotificacionesContext` + hook `useNotificaciones()` |
 
 ## Datos de ejemplo
 
@@ -344,6 +383,7 @@ Cualquier componente las usa con `usePrestamos()`.
 - **Colaboradores:** 11 personas de ejemplo con documento, cargo y área inventados. Los correos usan el dominio reservado `.example`, que nunca corresponde a una dirección real.
 - **Testimonios:** 5 testimonios ilustrativos, marcados con la etiqueta "Ejemplo".
 - **Historial:** empieza vacío. Los préstamos se registran en vivo desde la app.
+- **Datos propios:** una empresa puede agregar, editar, eliminar o importar sus equipos y colaboradores. Se guardan solo en su navegador (`localStorage`); "Restablecer datos de ejemplo" vuelve a los datos de ejemplo.
 
 ## Trabajo futuro
 
